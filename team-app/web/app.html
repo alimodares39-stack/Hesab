@@ -99,7 +99,7 @@ if (!S.server) {
 // توکن همراه سروری که آن را داده ذخیره می‌شود؛ اگر سرور انتخاب‌شده فرق کند، خارج‌شده شروع می‌کنیم
 (function(){
   var old=localStorage.getItem('token');
-  if(old!==null){ if(!localStorage.getItem('session') && S.server) localStorage.setItem('session',JSON.stringify({server:S.server,token:old})); localStorage.removeItem('token'); }
+  if(old!==null) localStorage.removeItem('token'); // توکن قدیمی معلوم نیست مال کدام سرور است؛ کنار گذاشته می‌شود و یک بار دوباره وارد می‌شوید
   var ses=readJSON('session', null, function(v){ return v && typeof v.server==='string' && typeof v.token==='string' && v.token.length>0; });
   if(ses && ses.server===S.server) S.token=ses.token;
 })();
@@ -201,10 +201,12 @@ function viewServer(){
   '<label>آدرس سرور</label><input id="srv" dir="ltr" placeholder="https://team.example.workers.dev" value="'+esc(S.server)+'">'+
   '<div id="err" class="err"></div><button class="btn full" onclick="setServer()">ادامه</button></div>';
 }
+var checkingServer=false;
 async function setServer(){
   var v=$('#srv').value.trim(); if(!v) return;
   if(!/^https?:\/\//i.test(v)) v='https://'+v;
   if(!okOrigin(v)){ $('#err').textContent='آدرس باید فقط دامنه و با https باشد، مثل https://team.example.workers.dev'; return; }
+  if(checkingServer) return; checkingServer=true; // فقط یک بررسی آدرس در هر لحظه
   var prev=S.server, n=++loginSeq; S.server=v.replace(/\/$/,'');
   try{
     var st=await fetchStatus(); if(n!==loginSeq) return;
@@ -212,6 +214,7 @@ async function setServer(){
     localStorage.setItem('server',S.server); S.needsSetup=st.needsSetup; render();
   }
   catch(e){ if(n!==loginSeq) return; S.server=prev; $('#err').textContent='سرور پیدا نشد: '+e.message; }
+  finally{ checkingServer=false; }
 }
 async function fetchStatus(){ return api('status'); }
 function viewLogin(){
@@ -341,7 +344,7 @@ function sendReport(taskId, existingId, existingDate){
 function withPending(reports){
   var u=S.owner||(S.data&&S.data.user.id), by={};
   S.outbox.forEach(function(o){ if(o.path==='report' && o.server===S.server && o.body && o.body.user_id===u && (!by[o.body.id] || o.body.updated_at>by[o.body.id].updated_at)) by[o.body.id]=o.body; });
-  var out=reports.map(function(r){ var p=by[r.id]; if(!p) return r; delete by[r.id]; return p.updated_at>=(r.updated_at||0)?Object.assign({},r,p,{admin_comment:r.admin_comment,_pending:true}):r; });
+  var out=reports.map(function(r){ var p=by[r.id]; if(!p) return r; delete by[r.id]; return Object.assign({},r,p,{admin_comment:r.admin_comment,_pending:true}); }); // نسخه صف همیشه تازه‌ترین نسخه این کاربر است
   Object.keys(by).forEach(function(id){ out.unshift(Object.assign({},by[id],{_pending:true})); });
   return out.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.updated_at||0)-(a.updated_at||0); });
 }
