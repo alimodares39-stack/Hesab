@@ -25,7 +25,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
       - name: Build web assets
-        run: node team-app/build.js "${{ github.event.inputs.server_url || vars.TEAM_SERVER_URL }}"
+        env:
+          SERVER_URL: ${{ github.event.inputs.server_url || vars.TEAM_SERVER_URL }}
+        run: node team-app/build.js "$SERVER_URL"
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}

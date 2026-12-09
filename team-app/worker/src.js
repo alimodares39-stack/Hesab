@@ -64,6 +64,13 @@ async function hashPass(pw, salt) {
   return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+async function seed(db) {
+  const stmts = [];
+  SEED_AREAS.forEach((a, i) => stmts.push(db.prepare('INSERT OR IGNORE INTO areas (id,name,sort) VALUES (?,?,?)').bind(a[0], a[1], i)));
+  SEED_TASKS.forEach((t, i) => stmts.push(db.prepare("INSERT OR IGNORE INTO tasks (id,area,kind,title,target,assignee,active,sort) VALUES (?,?,?,?,?,'',1,?)").bind('t' + (i + 1), t[0], t[1], t[2], t[3], i)));
+  await db.batch(stmts);
+}
+
 let ready = false;
 async function init(db) {
   if (ready) return;
@@ -110,12 +117,7 @@ async function handleApi(req, env, path) {
     const claim = await db.prepare('INSERT INTO users (id,name,username,pass,salt,role,areas,active,created_at) SELECT ?,?,?,?,?,?,?,1,? WHERE NOT EXISTS (SELECT 1 FROM users)')
       .bind(id, name, username, await hashPass(pw, salt), salt, 'admin', SEED_AREAS.map(a => a[0]).join(','), Date.now()).run();
     if (!claim.meta || !claim.meta.changes) return err('سرور قبلاً راه‌اندازی شده است.');
-    const stmts = [];
-    if (!(await db.prepare('SELECT COUNT(*) AS c FROM areas').first()).c) {
-      SEED_AREAS.forEach((a, i) => stmts.push(db.prepare('INSERT INTO areas (id,name,sort) VALUES (?,?,?)').bind(a[0], a[1], i)));
-      SEED_TASKS.forEach((t, i) => stmts.push(db.prepare('INSERT INTO tasks (id,area,kind,title,target,assignee,active,sort) VALUES (?,?,?,?,?,\'\',1,?)').bind('t' + (i + 1), t[0], t[1], t[2], t[3], i)));
-    }
-    if (stmts.length) await db.batch(stmts);
+    if (!(await db.prepare('SELECT COUNT(*) AS c FROM areas').first()).c) await seed(db).catch(() => {});
     return json(await newSession(db, { id, name, username, role: 'admin', areas: SEED_AREAS.map(a => a[0]).join(','), active: 1 }));
   }
 
@@ -134,6 +136,7 @@ async function handleApi(req, env, path) {
   if (path === 'logout') { await db.prepare('DELETE FROM sessions WHERE token = ?').bind(me._token).run(); return json({ ok: true }); }
 
   if (path === 'bootstrap') {
+    if (admin && !(await db.prepare('SELECT COUNT(*) AS c FROM areas').first()).c) await seed(db); // اگر نمونه‌ها در راه‌اندازی ثبت نشدند
     const from = daysAgo(teheranToday(), 62);
     const [areas, tasks, users, reports] = await Promise.all([
       db.prepare('SELECT id,name FROM areas ORDER BY sort, rowid').all(),
@@ -162,7 +165,10 @@ async function handleApi(req, env, path) {
     if ((await hashPass(str(body.old, 100), me.salt)) !== me.pass) return err('رمز فعلی اشتباه است.');
     if (str(body.new).length < 4) return err('رمز جدید حداقل ۴ حرف باشد.');
     const salt = rid(8);
-    await db.prepare('UPDATE users SET pass = ?, salt = ? WHERE id = ?').bind(await hashPass(str(body.new, 100), salt), salt, me.id).run();
+    await db.batch([
+      db.prepare('UPDATE users SET pass = ?, salt = ? WHERE id = ?').bind(await hashPass(str(body.new, 100), salt), salt, me.id),
+      db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').bind(me.id, me._token),
+    ]);
     return json({ ok: true });
   }
 
@@ -207,7 +213,7 @@ async function handleApi(req, env, path) {
         .bind(id, str(body.name, 80), username, await hashPass(pw, salt), salt, role, str(body.areas, 300), active, Date.now()).run();
     } else {
       await db.prepare('UPDATE users SET name=?, username=?, role=?, areas=?, active=? WHERE id=?').bind(str(body.name, 80), username, role, str(body.areas, 300), active, id).run();
-      if (pw) { const salt = rid(8); await db.prepare('UPDATE users SET pass=?, salt=? WHERE id=?').bind(await hashPass(pw, salt), salt, id).run(); await db.prepare('DELETE FROM sessions WHERE user_id = ? AND user_id != ?').bind(id, me.id).run(); }
+      if (pw) { const salt = rid(8); await db.batch([db.prepare('UPDATE users SET pass=?, salt=? WHERE id=?').bind(await hashPass(pw, salt), salt, id), db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').bind(id, me._token)]); }
       if (!active) await db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
     }
     return json({ ok: true });
