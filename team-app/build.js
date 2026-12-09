@@ -6,7 +6,13 @@ const font = fs.readFileSync(path.join(root, '..', 'vazirmatn.woff2')).toString(
 const html = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace('__FONT__', font);
 const server = (process.argv[2] || process.env.TEAM_SERVER_URL || '').trim().replace(/\/$/, '');
 const src = fs.readFileSync(path.join(root, 'worker', 'src.js'), 'utf8');
-fs.writeFileSync(path.join(root, 'worker', 'worker.js'), '// فایل ساخته‌شده؛ این را در Cloudflare کپی کنید. منبع: src.js و ../web/app.html\n' + src.replace('__APP_HTML__', () => JSON.stringify(html)));
+// نسخه سرور بدون فونت جاسازی‌شده (کوچک‌تر) و در خطوط کوتاه، تا کپی/پیست در ویرایشگر Cloudflare ناقص نشود
+const webHtml = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace(/@font-face\{[^}]*\}\n?/, '');
+const chunks = [];
+for (let i = 0; i < webHtml.length; i += 120) chunks.push(JSON.stringify(webHtml.slice(i, i + 120)));
+const htmlExpr = '[\n' + chunks.join(',\n') + '\n].join(\'\')';
+const out = '// فایل ساخته‌شده؛ کل این فایل را در Cloudflare کپی کنید. منبع: src.js و ../web/app.html\n' + src.replace('__APP_HTML__', () => htmlExpr) + '\n// پایان فایل — اگر این خط را در Cloudflare نمی‌بینید، کپی ناقص بوده است\n';
+fs.writeFileSync(path.join(root, 'worker', 'worker.js'), out);
 const assets = path.join(root, 'android', 'app', 'src', 'main', 'assets');
 fs.mkdirSync(assets, { recursive: true });
 fs.writeFileSync(path.join(assets, 'index.html'), server ? html.replace("'__SERVER__'", () => JSON.stringify(server)) : html);
