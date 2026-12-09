@@ -474,7 +474,15 @@ var TABS_ADMIN=[['dash','📊','داشبورد'],['reports','📝','گزارش�
 var TABS_EMP=[['today','✅','امروز'],['reports','📝','گزارش‌های من'],['me','⚙️','حساب']];
 var VIEWS={dash:viewDash,reports:viewReports,tasks:viewTasks,team:viewTeam,me:viewMe,today:viewToday};
 
+// اگر کش ذخیره‌شده خراب باشد و نمایش را بشکند، کش کنار گذاشته می‌شود (صف گزارش‌ها دست نمی‌خورد)
 async function render(){
+  try{ await renderView(); }
+  catch(e){
+    if(S.data && !S.owner){ S.data=null; try{ localStorage.removeItem('cache'); }catch(e2){} await renderView(); }
+    else throw e;
+  }
+}
+async function renderView(){
   var app=$('#app');
   if(!S.server){ app.innerHTML=viewServer(); return; }
   if(!S.token){
