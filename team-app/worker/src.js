@@ -89,7 +89,14 @@ const pubUser = u => ({ id: u.id, name: u.name, username: u.username, role: u.ro
 
 async function newSession(db, u) {
   const token = rid();
-  await db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?,?,?)').bind(token, u.id, Date.now()).run();
+  if (u.pass) {
+    // فقط اگر رمز هنوز همان رمزی است که بررسی شد (تغییر هم‌زمان رمز، این ورود را باطل می‌کند)
+    const r = await db.prepare('INSERT INTO sessions (token, user_id, created_at) SELECT ?, id, ? FROM users WHERE id = ? AND pass = ? AND salt = ? AND active = 1')
+      .bind(token, Date.now(), u.id, u.pass, u.salt).run();
+    if (!r.meta || r.meta.changes !== 1) return null;
+  } else {
+    await db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?,?,?)').bind(token, u.id, Date.now()).run();
+  }
   return { token, user: pubUser(u) };
 }
 
@@ -126,7 +133,8 @@ async function handleApi(req, env, path) {
     const u = await db.prepare('SELECT * FROM users WHERE username = ?').bind(username).first();
     if (!u || (await hashPass(str(body.password, 100), u.salt)) !== u.pass) return err('نام کاربری یا رمز اشتباه است.', 401);
     if (!u.active) return err('حساب شما غیرفعال است. با مدیر تماس بگیرید.', 403);
-    return json(await newSession(db, u));
+    const s = await newSession(db, u);
+    return s ? json(s) : err('نام کاربری یا رمز اشتباه است.', 401);
   }
 
   const me = await auth(req, db);

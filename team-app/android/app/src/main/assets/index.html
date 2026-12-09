@@ -86,7 +86,7 @@ var S = {
   server: localStorage.getItem('server') || '',
   token: localStorage.getItem('token') || '',
   data: readJSON('cache', null, function(v){ return v && v.user && typeof v.user.id==='string' && ['users','areas','tasks','reports'].every(function(k){ return Array.isArray(v[k]) && v[k].every(function(x){ return x && typeof x==='object' && typeof x.id==='string'; }); }); }),
-  outbox: readJSON('outbox', [], Array.isArray).filter(function(o){ return o && typeof o==='object' && o.body && typeof o.body.user_id==='string'; }),
+  outbox: loadOutbox(),
   owner: null, // کاربری که سرور برای توکن فعلی تأیید کرده
   tab: null, online: true, filter: {}
 };
@@ -108,8 +108,9 @@ function toast(m){var t=document.createElement('div');t.className='toast';t.text
 // شناسه امن برای قرار دادن در onclick (هر چیز دیگری حذف می‌شود)
 function sid(v){ v=String(v==null?'':v); return /^[A-Za-z0-9_-]{1,40}$/.test(v)?v:''; }
 // صف گزارش‌ها جدا و اول ذخیره می‌شود تا پر شدن حافظه با کش، گزارش را از بین نبرد
+function loadOutbox(){ return readJSON('outbox', [], Array.isArray).filter(function(o){ return o && typeof o==='object' && o.body && typeof o.body.user_id==='string'; }); }
 function saveOutbox(){ localStorage.setItem('outbox',JSON.stringify(S.outbox)); }
-function save(){ saveOutbox(); try{ localStorage.setItem('cache',JSON.stringify(S.data)); }catch(e){ try{ localStorage.removeItem('cache'); }catch(e2){} } }
+function save(){ try{ localStorage.setItem('cache',JSON.stringify(S.data)); }catch(e){ try{ localStorage.removeItem('cache'); }catch(e2){} } }
 
 function sess(){ return S.server+'|'+S.token; }
 async function api(path, body){
@@ -149,19 +150,22 @@ function flush(){
         if (sess()!==k0 || S.owner!==own0) break; // ورود کاربر دیگر: توقف
         var idx = S.outbox.findIndex(mine); if (idx<0) break;
         var it = S.outbox[idx];
-        try{ await api(it.path, it.body); S.outbox.splice(S.outbox.indexOf(it),1); save(); } // ثبت شد: روی همان سرور قبلی ذخیره شده، پس حذف از صف درست است
+        try{ await api(it.path, it.body); dropQueued(it); } // ثبت شد: روی همان سرور قبلی ذخیره شده، پس حذف از صف درست است
         catch(e){
           if (sess()!==k0 || S.owner!==own0) return; // پاسخ دیررس از نشست قبلی: صف دست نخورد
           // خطای شبکه یا خطای موقت سرور: گزارش در صف می‌ماند
           if (e.offline || !e.status || e.status>=500 || e.status===401 || e.status===429){ if(e.offline && sess()===k0) S.online=false; return; }
-          S.outbox.splice(S.outbox.indexOf(it),1); save(); toast(e.message);
+          dropQueued(it); toast(e.message);
         }
       }
     } catch(e){}
   })().then(function(){ flushing=null; });
   return flushing;
 }
-function queue(path, body){ S.outbox.push({path:path, body:body, server:S.server}); saveOutbox(); }
+// پیش از هر تغییر، صف را از حافظه دوباره می‌خوانیم تا گزارش‌های تب‌های دیگر پاک نشوند
+function queue(path, body){ S.outbox=loadOutbox(); S.outbox.push({path:path, body:body, server:S.server}); saveOutbox(); }
+function sameQ(a,b){ return a.path===b.path && a.server===b.server && a.body.id===b.body.id && a.body.updated_at===b.body.updated_at; }
+function dropQueued(it){ S.outbox=loadOutbox().filter(function(o){ return !sameQ(o,it); }); saveOutbox(); }
 
 function logout(expired){
   if(!expired && pending() && !confirm('هنوز '+fa(pending())+' گزارش به سرور نرسیده. با ورود دوباره همین حساب ارسال می‌شوند. خارج می‌شوید؟')) return;
@@ -231,6 +235,9 @@ function reportFor(uidv, taskId, kind){
   var list=S.data.reports.filter(function(r){ return r.user_id===uidv && r.task_id===taskId && (kind==='daily'? r.date===d : r.date>=ws); });
   // گزارش‌های صف‌شده‌ی آفلاین
   S.outbox.forEach(function(o){ var b=o.body; if(mine(o) && o.path==='report' && b.user_id===uidv && b.task_id===taskId && (kind==='daily'? b.date===d : b.date>=ws)) list.push(b); });
+  // نسخه‌ی در صف (آخرین ویرایش) بر نسخه‌ی سرور همان گزارش مقدم است
+  var byId={}; list.forEach(function(r){ byId[r.id]=r; });
+  list=Object.keys(byId).map(function(k){ return byId[k]; });
   list.sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0)});
   return list[0];
 }
@@ -485,6 +492,7 @@ window.onBack=function(){ if($('#modal')){closeModal();return true} if(S.data&&S
 render();
 if(S.token) sync(true);
 setInterval(function(){ if(S.token && !$('#modal')) sync(true); }, 120000);
+window.addEventListener('storage',function(e){ if(e.key==='outbox'){ S.outbox=loadOutbox(); if(S.token) render(); } });
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && S.token) sync(true); });
 </script>
 </body>
