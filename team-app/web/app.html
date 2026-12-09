@@ -85,7 +85,7 @@ function readJSON(k, def, ok){ try{ var v=JSON.parse(localStorage.getItem(k)); r
 var S = {
   server: localStorage.getItem('server') || '',
   token: localStorage.getItem('token') || '',
-  data: readJSON('cache', null, function(v){ return v && v.user && typeof v.user.id==='string' && ['users','areas','tasks','reports'].every(function(k){ return Array.isArray(v[k]); }); }),
+  data: readJSON('cache', null, function(v){ return v && v.user && typeof v.user.id==='string' && ['users','areas','tasks','reports'].every(function(k){ return Array.isArray(v[k]) && v[k].every(function(x){ return x && typeof x==='object' && typeof x.id==='string'; }); }); }),
   outbox: readJSON('outbox', [], Array.isArray).filter(function(o){ return o && typeof o==='object' && o.body && typeof o.body.user_id==='string'; }),
   owner: null, // کاربری که سرور برای توکن فعلی تأیید کرده
   tab: null, online: true, filter: {}
