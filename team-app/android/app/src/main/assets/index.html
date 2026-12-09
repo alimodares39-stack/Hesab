@@ -273,16 +273,16 @@ function openReport(taskId){
   h+='<label>وضعیت</label><div class="seg" id="rst">'+['done','partial','problem'].map(function(k){return '<button class="'+k+(k===st?' on':'')+'" data-k="'+k+'" onclick="pickSt(this)">'+STATUS[k]+'</button>'}).join('')+'</div>';
   h+='<label>نتیجه (عدد) — مثلاً تعداد تماس، فروش، استوری</label><input id="rval" inputmode="numeric" value="'+esc(r&&r.value?r.value:'')+'">';
   h+='<label>توضیح و بازخورد (اگر مشکل دارید بنویسید چه کمکی لازم است)</label><textarea id="rnote">'+esc(r?r.note:'')+'</textarea>';
-  h+='<button class="btn full" onclick="sendReport('+(t?'\''+sid(t.id)+'\'':'null')+','+(r&&r.id&&r.date===today()?'\''+sid(r.id)+'\'':'null')+')">ثبت گزارش</button></div>';
+  h+='<button class="btn full" onclick="sendReport('+(t?'\''+sid(t.id)+'\'':'null')+','+(r&&r.id&&r.date===today()?'\''+sid(r.id)+'\',\''+sid(r.date)+'\'':'null')+')">ثبت گزارش</button></div>';
   showModal(h);
 }
 function pickSt(b){ b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); }
-function sendReport(taskId, existingId){
+function sendReport(taskId, existingId, existingDate){
   var t=taskId?S.data.tasks.find(function(x){return x.id===taskId}):null;
   var title=t?t.title:($('#rtitle').value.trim());
   if(!title){ toast('عنوان کار را بنویسید'); return; }
   var ex = existingId && S.data.reports.find(function(x){return x.id===existingId});
-  if (ex && ex.date!==today()) existingId=null; // گزارش دیروز بازنویسی نشود
+  if (existingDate!==today() || (ex && ex.date!==today())) existingId=null; // گزارش دیروز بازنویسی نشود
   var b={ id: existingId||uid(), user_id: me().id, task_id: taskId||'', task_title: title, area: t?t.area:$('#rarea').value,
     date: today(), status: $('#rst .on').dataset.k, value: en($('#rval').value.trim()), note: $('#rnote').value.trim(), updated_at: Date.now() };
   // به‌روزرسانی فوری در حافظه
