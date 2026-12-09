@@ -446,7 +446,8 @@ async function render(){
   var tabs=isAdmin()?TABS_ADMIN:TABS_EMP;
   if(!S.tab||!tabs.some(function(t){return t[0]===S.tab})) S.tab=tabs[0][0];
   var title=tabs.find(function(t){return t[0]===S.tab})[2];
-  app.innerHTML=(S.online?'':'<div class="offline">آفلاین هستید؛ گزارش‌ها ذخیره و بعداً ارسال می‌شوند'+(S.outbox.length?' ('+fa(S.outbox.length)+' در صف)':'')+'</div>')+
+  app.innerHTML=(!S.online?'<div class="offline">آفلاین هستید؛ گزارش‌ها ذخیره و بعداً ارسال می‌شوند'+(S.outbox.length?' ('+fa(S.outbox.length)+' در صف)':'')+'</div>'
+      :(S.outbox.length?'<div class="offline">'+fa(S.outbox.length)+' گزارش هنوز به سرور نرسیده؛ دوباره تلاش می‌شود</div>':''))+
     '<header><div style="flex:1"><h1>'+title+'</h1><div class="sub">'+esc(me().name)+'</div></div><button class="pill" onclick="sync()">↻ به‌روزرسانی</button></header>'+
     '<main>'+VIEWS[S.tab]()+'</main><nav class="tabs">'+tabs.map(function(t){return '<button class="'+(t[0]===S.tab?'on':'')+'" onclick="go(\''+t[0]+'\')"><span class="i">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</nav>';
 }
