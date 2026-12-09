@@ -5,6 +5,9 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
+import android.app.AlertDialog;
+import android.webkit.JsResult;
+import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -31,6 +34,23 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onJsConfirm(WebView v, String url, String msg, final JsResult res) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(msg)
+                        .setPositiveButton("بله", (d, w) -> res.confirm())
+                        .setNegativeButton("خیر", (d, w) -> res.cancel())
+                        .setOnCancelListener(d -> res.cancel()).show();
+                return true;
+            }
+            @Override
+            public boolean onJsAlert(WebView v, String url, String msg, final JsResult res) {
+                new AlertDialog.Builder(MainActivity.this).setMessage(msg)
+                        .setPositiveButton("باشه", (d, w) -> res.confirm())
+                        .setOnCancelListener(d -> res.cancel()).show();
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {

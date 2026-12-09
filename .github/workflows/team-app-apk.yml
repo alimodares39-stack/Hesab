@@ -51,6 +51,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: team-app-v${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
           name: "برنامه کار تیم - نسخه ${{ github.run_number }}"
           prerelease: ${{ github.ref != 'refs/heads/main' }}
           files: team-app-barnameh-kar.apk

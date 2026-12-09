@@ -112,7 +112,7 @@ async function api(path, body){
   try { r = await fetch(S.server.replace(/\/$/,'')+'/api/'+path, opt); }
   catch(e){ var er=new Error('اتصال به سرور برقرار نشد. اینترنت را بررسی کنید.'); er.offline=true; throw er; }
   var j={}; try{ j = await r.json(); }catch(e){}
-  if (r.status===401 && path!=='login'){ logout(true); }
+  if (r.status===401 && path!=='login' && opt.headers['Authorization']==='Bearer '+S.token){ logout(true); }
   if (!r.ok){ var e2=new Error(j.error || ('خطای سرور ('+r.status+')')); e2.status=r.status; throw e2; }
   return j;
 }
@@ -309,7 +309,7 @@ function exportCsv(){
   var rows=[['تاریخ','نام','حوزه','کار','وضعیت','نتیجه (عدد)','توضیح','نظر مدیر']];
   S.data.reports.filter(function(r){return r.date>=from&&r.date<=to&&(!f.user||r.user_id===f.user)&&(!f.area||r.area===f.area)&&(!f.status||r.status===f.status)})
     .forEach(function(r){ rows.push([jdate(r.date,{year:'numeric',month:'2-digit',day:'2-digit'}),userName(r.user_id),areaName(r.area),r.task_title,STATUS[r.status]||r.status,r.value||'',r.note||'',r.admin_comment||'']); });
-  var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  var csv='﻿'+rows.map(function(r){return r.map(function(c){ c=String(c); if(/^[=+\-@\t\r]/.test(c)) c="'"+c; /* جلوگیری از اجرای فرمول در اکسل */ return '"'+c.replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
   if(window.AndroidBridge){ AndroidBridge.shareFile('gozaresh-'+to+'.csv', btoa(unescape(encodeURIComponent(csv)))); return; }
   var a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='gozaresh-'+to+'.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
