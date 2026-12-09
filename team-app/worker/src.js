@@ -100,8 +100,11 @@ async function newSession(db, u) {
   return { token, user: pubUser(u) };
 }
 
+function asciiDigits(s) { return s.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
 function teheranToday() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const p = {};
+  new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(x => { p[x.type] = x.value; });
+  return `${p.year}-${p.month}-${p.day}`;
 }
 function daysAgo(d, n) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }
 
@@ -116,7 +119,7 @@ async function handleApi(req, env, path) {
 
   if (path === 'setup') {
     if ((await count()) > 0) return err('سرور قبلاً راه‌اندازی شده است.');
-    if (env.SETUP_CODE && str(body.code, 200) !== env.SETUP_CODE) return err('کد راه‌اندازی اشتباه است.', 403);
+    if (env.SETUP_CODE && str(body.code, 200) !== asciiDigits(String(env.SETUP_CODE).trim())) return err('کد راه‌اندازی اشتباه است.', 403);
     const name = str(body.name, 80) || 'مدیر', username = str(body.username, 40).toLowerCase(), pw = str(body.password, 100);
     if (!/^[a-z0-9._-]{3,}$/.test(username)) return err('نام کاربری باید حداقل ۳ حرف انگلیسی یا عدد باشد.');
     if (pw.length < 6) return err('رمز عبور حداقل ۶ حرف باشد.');
@@ -172,11 +175,13 @@ async function handleApi(req, env, path) {
   if (path === 'password') {
     if ((await hashPass(str(body.old, 100), me.salt)) !== me.pass) return err('رمز فعلی اشتباه است.');
     if (str(body.new).length < 4) return err('رمز جدید حداقل ۴ حرف باشد.');
-    const salt = rid(8);
-    await db.batch([
-      db.prepare('UPDATE users SET pass = ?, salt = ? WHERE id = ?').bind(await hashPass(str(body.new, 100), salt), salt, me.id),
-      db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').bind(me.id, me._token),
+    const salt = rid(8), np = await hashPass(str(body.new, 100), salt);
+    // فقط اگر رمز در این فاصله (مثلاً با بازنشانی مدیر) عوض نشده باشد
+    const [u] = await db.batch([
+      db.prepare('UPDATE users SET pass = ?, salt = ? WHERE id = ? AND pass = ? AND salt = ?').bind(np, salt, me.id, me.pass, me.salt),
+      db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ? AND (SELECT pass FROM users WHERE id = ?) = ?').bind(me.id, me._token, me.id, np),
     ]);
+    if (!u.meta || u.meta.changes !== 1) return err('رمز در همین حین تغییر کرد؛ دوباره وارد شوید و تلاش کنید.', 409);
     return json({ ok: true });
   }
 

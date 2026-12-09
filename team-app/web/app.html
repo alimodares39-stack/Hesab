@@ -9,6 +9,7 @@
 @font-face{font-family:Vazirmatn;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--p:#d4d7dd;--pl:#26282c;--bg:#050505;--card:#141414;--in:#0d0d0d;--t:#f3f4f6;--m:#9ca3af;--b:#2b2b2e;--ok:#22c55e;--warn:#f59e0b;--bad:#f87171;--silver:linear-gradient(135deg,#f8fafc 0%,#b8bdc6 45%,#eceef1 60%,#8b9099 100%)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[role=button]:focus-visible,button:focus-visible{outline:2px solid #e5e7eb;outline-offset:2px}
 html,body{margin:0;background:var(--bg);color:var(--t);font-family:Vazirmatn,Tahoma,sans-serif;font-size:15px}
 button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--b);color:var(--t);padding:12px 16px;display:flex;align-items:center;gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
@@ -100,7 +101,8 @@ function $(s, r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
 function en(s){return String(s||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
-function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+// تاریخ امروز تهران به شکل YYYY-MM-DD (از اجزای عددی ساخته می‌شود؛ قالب en-CA در برخی مرورگرها فرق دارد)
+function today(){var p={};new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});return p.year+'-'+p.month+'-'+p.day};
 function addDays(d,n){var t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
 function weekStart(d){var dow=new Date(d+'T00:00:00Z').getUTCDay();return addDays(d,-((dow+1)%7))}
 function jdate(d,opt){try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',Object.assign({timeZone:'UTC'},opt||{year:'numeric',month:'long',day:'numeric'})).format(new Date(d+'T12:00:00Z'))}catch(e){return d}}
@@ -126,6 +128,7 @@ async function api(path, body){
   var j={}; try{ j = await r.json(); }catch(e){}
   if (r.status===401 && path!=='login' && S.token && sess()===k0){ logout(true); }
   if (!r.ok){ var e2=new Error(j.error || ('خطای سرور ('+r.status+')')); e2.status=r.status; throw e2; }
+  if (path==='report' && j.ok!==true){ var e3=new Error('پاسخ نامعتبر از سرور'); e3.status=502; throw e3; } // بدون تأیید سرور، گزارش در صف می‌ماند
   return j;
 }
 
@@ -172,7 +175,7 @@ function dropQueued(it){ S.outbox=loadOutbox().filter(function(o){ return !sameQ
 function logout(expired){
   if(!expired && pending() && !confirm('هنوز '+fa(pending())+' گزارش به سرور نرسیده. با ورود دوباره همین حساب ارسال می‌شوند. خارج می‌شوید؟')) return;
   if(!expired){ api('logout',{}).catch(function(){}); }
-  S.owner=null;
+  S.owner=null; closeModal();
   // صف گزارش‌ها نگه داشته می‌شود و فقط با ورود دوباره همان کاربر روی همان سرور ارسال می‌شود
   S.token=''; S.data=null; localStorage.removeItem('token'); localStorage.removeItem('cache'); save();
   render();
@@ -208,16 +211,16 @@ function viewLogin(){
     '<div id="err" class="err"></div><button class="btn full" onclick="doLogin()">ورود</button>'+
     (BAKED_SERVER.indexOf('__')===0?'<button class="btn ghost full" onclick="changeServer()">تغییر آدرس سرور</button>':'')+'</div>';
 }
-function changeServer(){ S.server=''; localStorage.removeItem('server'); render(); }
+function changeServer(){ loginSeq++; S.server=''; localStorage.removeItem('server'); render(); }
 var loginSeq=0;
 async function doLogin(){
-  var n=++loginSeq;
-  try{ var r=await api('login',{username:en($('#us').value.trim()),password:en($('#pw').value)}); if(n===loginSeq) afterLogin(r); }
+  var n=++loginSeq, srv=S.server;
+  try{ var r=await api('login',{username:en($('#us').value.trim()),password:en($('#pw').value)}); if(n===loginSeq && srv===S.server) afterLogin(r); }
   catch(e){ if(n===loginSeq) $('#err').textContent=e.message; }
 }
 async function doSetup(){
-  var n=++loginSeq;
-  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value),code:en($('#sc').value.trim())}); if(n!==loginSeq) return; S.needsSetup=false; afterLogin(r); }
+  var n=++loginSeq, srv=S.server;
+  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value),code:en($('#sc').value.trim())}); if(n!==loginSeq || srv!==S.server) return; S.needsSetup=false; afterLogin(r); }
   catch(e){ if(n===loginSeq) $('#err').textContent=e.message; }
 }
 function afterLogin(r){ S.token=r.token; S.owner=null; S.data=null; localStorage.setItem('token',r.token); localStorage.removeItem('cache'); S.tab=null; render(); sync(); }
@@ -234,9 +237,11 @@ function tasksFor(u){
 }
 function reportFor(uidv, taskId, kind){
   var d=today(), ws=weekStart(d);
-  var list=S.data.reports.filter(function(r){ return r.user_id===uidv && r.task_id===taskId && (kind==='daily'? r.date===d : r.date>=ws); });
+  var list=S.data.reports.filter(function(r){ return r.user_id===uidv && r.task_id===taskId && (kind==='daily'? r.date===d : r.date>=ws && r.date<=d); });
   // گزارش‌های صف‌شده‌ی آفلاین
-  S.outbox.forEach(function(o){ var b=o.body; if(mine(o) && o.path==='report' && b.user_id===uidv && b.task_id===taskId && (kind==='daily'? b.date===d : b.date>=ws)) list.push(b); });
+  // برای نمایش، کش همین نشست هم کافی است (ارسال همچنان فقط با تأیید سرور در mine())
+  var who=S.owner||(S.data&&S.data.user.id);
+  S.outbox.forEach(function(o){ var b=o.body; if(o.server===S.server && o.path==='report' && b.user_id===who && b.user_id===uidv && b.task_id===taskId && (kind==='daily'? b.date===d : b.date>=ws && b.date<=d)) list.push(b); });
   // نسخه‌ی در صف (آخرین ویرایش) بر نسخه‌ی سرور همان گزارش مقدم است
   var byId={}; list.forEach(function(r){ byId[r.id]=r; });
   list=Object.keys(byId).map(function(k){ return byId[k]; });
@@ -251,7 +256,7 @@ function viewToday(){
   var doneD=daily.filter(function(t){var r=reportFor(u.id,t.id,'daily');return r&&r.status==='done'}).length;
   var h='<div class="card goal"><div class="row"><div class="grow"><div style="font-size:13px;opacity:.9">'+jday(d)+'</div><div style="font-size:20px;font-weight:700;margin-top:2px">سلام '+esc(u.name)+'</div></div>'+
     '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+fa(doneD)+'/'+fa(daily.length)+'</div><div style="font-size:12px;opacity:.9">کار امروز</div></div></div>';
-  goals.forEach(function(g){ var r=reportFor(u.id,g.id,'goal'); h+='<div style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer" onclick="openReport(\''+sid(g.id)+'\')"><div style="font-size:12px;opacity:.85">🎯 هدف این هفته · '+esc(areaName(g.area))+'</div><div style="font-weight:700">'+esc(g.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(g.target)+'</div>'+(r?'<div style="font-size:12px;margin-top:4px">آخرین گزارش: '+esc(STATUS[r.status]||r.status)+(r.value?' · عدد: '+esc(fa(r.value)):'')+'</div>':'')+'</div>'; });
+  goals.forEach(function(g){ var r=reportFor(u.id,g.id,'goal'); h+='<div role="button" tabindex="0" style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer" onclick="openReport(\''+sid(g.id)+'\')"><div style="font-size:12px;opacity:.85">🎯 هدف این هفته · '+esc(areaName(g.area))+'</div><div style="font-weight:700">'+esc(g.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(g.target)+'</div>'+(r?'<div style="font-size:12px;margin-top:4px">آخرین گزارش: '+esc(STATUS[r.status]||r.status)+(r.value?' · عدد: '+esc(fa(r.value)):'')+'</div>':'')+'</div>'; });
   h+='</div>';
   h+=taskCard('کارهای روزانه', daily, 'daily');
   h+=taskCard('کارهای این هفته (تا پنج‌شنبه)', weekly, 'weekly');
@@ -265,7 +270,7 @@ function taskCard(title, list, kind){
   list.forEach(function(t){
     if(multi && t.area!==lastArea){ h+='<div class="sect">'+esc(areaName(t.area))+'</div>'; lastArea=t.area; }
     var r=reportFor(u.id,t.id,kind), st=r?r.status:'';
-    h+='<div class="task" onclick="openReport(\''+sid(t.id)+'\')"><div class="dot '+esc(st)+'">'+(st==='done'?'✓':st==='partial'?'½':st==='problem'?'!':'')+'</div><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+'</div>'+
+    h+='<div class="task" role="button" tabindex="0" onclick="openReport(\''+sid(t.id)+'\')"><div class="dot '+esc(st)+'">'+(st==='done'?'✓':st==='partial'?'½':st==='problem'?'!':'')+'</div><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+'</div>'+
       (r?'<div class="tg"><span class="chip '+esc(st)+'">'+esc(STATUS[st]||st)+'</span>'+(r.value?'<span class="chip">عدد: '+esc(fa(r.value))+'</span>':'')+(r.admin_comment?'<span class="chip">💬 نظر مدیر</span>':'')+'</div>':'')+'</div></div>';
   });
   return h+'</div>';
@@ -354,7 +359,7 @@ function exportCsv(){
 // ---------- پنل مدیر: داشبورد ----------
 function viewDash(){
   var d=today(), ws=weekStart(d), emps=S.data.users.filter(function(u){return u.role!=='admin'&&u.active});
-  var wr=S.data.reports.filter(function(r){return r.date>=ws});
+  var wr=S.data.reports.filter(function(r){return r.date>=ws && r.date<=d});
   var tr=S.data.reports.filter(function(r){return r.date===d});
   var h='<div class="card"><h2>امروز، '+jday(d)+'</h2><div class="stats">'+
     stat(tr.length,'گزارش امروز')+stat(emps.filter(function(u){return !tr.some(function(r){return r.user_id===u.id})}).length,'بدون گزارش امروز')+
@@ -502,6 +507,7 @@ window.onBack=function(){ if($('#modal')){closeModal();return true} if(S.data&&S
 render();
 if(S.token) sync(true);
 setInterval(function(){ if(S.token && !$('#modal')) sync(true); }, 120000);
+document.addEventListener('keydown',function(e){ var t=e.target; if((e.key==='Enter'||e.key===' ') && t && t.getAttribute && t.getAttribute('role')==='button'){ e.preventDefault(); t.click(); } });
 window.addEventListener('storage',function(e){ if(e.key==='outbox'){ S.outbox=loadOutbox(); if(S.token) render(); } });
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && S.token) sync(true); });
 </script>

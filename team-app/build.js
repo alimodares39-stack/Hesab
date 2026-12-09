@@ -4,7 +4,14 @@ const fs = require('fs'), path = require('path');
 const root = __dirname;
 const font = fs.readFileSync(path.join(root, '..', 'vazirmatn.woff2')).toString('base64');
 const html = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace('__FONT__', font);
-const server = (process.argv[2] || process.env.TEAM_SERVER_URL || '').trim().replace(/\/$/, '');
+const rawServer = (process.argv[2] || process.env.TEAM_SERVER_URL || '').trim();
+let server = '';
+if (rawServer) {
+  const u = new URL(rawServer);
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.pathname !== '/' || u.search || u.hash)
+    throw new Error('Server URL must be an http(s) origin with no path, query, fragment or credentials: ' + rawServer);
+  server = u.origin;
+}
 const src = fs.readFileSync(path.join(root, 'worker', 'src.js'), 'utf8');
 // نسخه سرور بدون فونت جاسازی‌شده (کوچک‌تر) و در خطوط کوتاه، تا کپی/پیست در ویرایشگر Cloudflare ناقص نشود
 const webHtml = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace(/@font-face\{[^}]*\}\n?/, '');

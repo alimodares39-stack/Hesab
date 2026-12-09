@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
                 File dir = new File(getCacheDir(), "share"); dir.mkdirs();
                 String safe = new File(name).getName().replaceAll("[^A-Za-z0-9._-]", "_");
                 if (safe.isEmpty() || safe.startsWith(".")) safe = "report.csv";
-                File f = new File(dir, safe);
+                File f = new File(dir, System.currentTimeMillis() + "-" + safe); // نام یکتا: فایل قبلی که شاید به برنامه‌ای داده شده عوض نمی‌شود
                 try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(base64, Base64.DEFAULT)); }
                 Uri uri = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
                 Intent i = new Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
