@@ -113,25 +113,37 @@ async function api(path, body){
   catch(e){ var er=new Error('اتصال به سرور برقرار نشد. اینترنت را بررسی کنید.'); er.offline=true; throw er; }
   var j={}; try{ j = await r.json(); }catch(e){}
   if (r.status===401 && path!=='login'){ logout(true); }
-  if (!r.ok) throw new Error(j.error || ('خطای سرور ('+r.status+')'));
+  if (!r.ok){ var e2=new Error(j.error || ('خطای سرور ('+r.status+')')); e2.status=r.status; throw e2; }
   return j;
 }
 
 // ---------- همگام‌سازی ----------
 async function sync(quiet){
   await flush();
+  var tok=S.token;
   try{
     var d = await api('bootstrap');
+    if(tok!==S.token) return;
     S.data = d; S.online = true; save();
   }catch(e){ if(e.offline){S.online=false} else if(!quiet) toast(e.message); }
   render();
 }
-async function flush(){
-  while (S.outbox.length){
-    var it = S.outbox[0];
-    try{ var res = await api(it.path, it.body); S.outbox.shift(); save(); }
-    catch(e){ if (e.offline){ S.online=false; return; } S.outbox.shift(); save(); toast(e.message); }
-  }
+var flushing=null;
+function flush(){
+  if(!flushing) flushing=(async function(){
+    try{
+      while (S.outbox.length){
+        var it = S.outbox[0];
+        try{ await api(it.path, it.body); S.outbox.shift(); save(); }
+        catch(e){
+          // خطای شبکه یا خطای موقت سرور: گزارش در صف می‌ماند
+          if (e.offline || !e.status || e.status>=500 || e.status===401 || e.status===429){ if(e.offline) S.online=false; return; }
+          S.outbox.shift(); save(); toast(e.message);
+        }
+      }
+    } catch(e){}
+  })().then(function(){ flushing=null; });
+  return flushing;
 }
 function queue(path, body){ S.outbox.push({path:path, body:body}); save(); }
 
@@ -163,6 +175,7 @@ function viewLogin(){
     '<label>نام شما</label><input id="nm" value="مدیر">'+
     '<label>نام کاربری</label><input id="us" dir="ltr" autocapitalize="off">'+
     '<label>رمز عبور (حداقل ۶ حرف)</label><input id="pw" type="password" dir="ltr">'+
+    '<label>کد راه‌اندازی (فقط اگر در Cloudflare متغیر SETUP_CODE گذاشته‌اید)</label><input id="sc" dir="ltr">'+
     '<div id="err" class="err"></div><button class="btn full" onclick="doSetup()">ساخت حساب مدیر</button></div>';
   return '<div class="center card"><div class="logo">✓</div><h2 style="text-align:center">ورود</h2>'+
     '<label>نام کاربری</label><input id="us" dir="ltr" autocapitalize="off" autocomplete="username">'+
@@ -176,7 +189,7 @@ async function doLogin(){
   catch(e){ $('#err').textContent=e.message; }
 }
 async function doSetup(){
-  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value)}); S.needsSetup=false; afterLogin(r); }
+  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value),code:en($('#sc').value.trim())}); S.needsSetup=false; afterLogin(r); }
   catch(e){ $('#err').textContent=e.message; }
 }
 function afterLogin(r){ S.token=r.token; localStorage.setItem('token',r.token); S.tab=null; sync(); }
@@ -207,7 +220,7 @@ function viewToday(){
   var doneD=daily.filter(function(t){var r=reportFor(u.id,t.id,'daily');return r&&r.status==='done'}).length;
   var h='<div class="card goal"><div class="row"><div class="grow"><div style="font-size:13px;opacity:.9">'+jday(d)+'</div><div style="font-size:20px;font-weight:700;margin-top:2px">سلام '+esc(u.name)+'</div></div>'+
     '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+fa(doneD)+'/'+fa(daily.length)+'</div><div style="font-size:12px;opacity:.9">کار امروز</div></div></div>';
-  goals.forEach(function(g){ var r=reportFor(u.id,g.id,'goal'); h+='<div style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer" onclick="openReport(\''+g.id+'\')"><div style="font-size:12px;opacity:.85">🎯 هدف این هفته · '+esc(areaName(g.area))+'</div><div style="font-weight:700">'+esc(g.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(g.target)+'</div>'+(r?'<div style="font-size:12px;margin-top:4px">آخرین گزارش: '+esc(STATUS[r.status])+(r.value?' · عدد: '+fa(r.value):'')+'</div>':'')+'</div>'; });
+  goals.forEach(function(g){ var r=reportFor(u.id,g.id,'goal'); h+='<div style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer" onclick="openReport(\''+g.id+'\')"><div style="font-size:12px;opacity:.85">🎯 هدف این هفته · '+esc(areaName(g.area))+'</div><div style="font-weight:700">'+esc(g.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(g.target)+'</div>'+(r?'<div style="font-size:12px;margin-top:4px">آخرین گزارش: '+esc(STATUS[r.status]||r.status)+(r.value?' · عدد: '+esc(fa(r.value)):'')+'</div>':'')+'</div>'; });
   h+='</div>';
   h+=taskCard('کارهای روزانه', daily, 'daily');
   h+=taskCard('کارهای این هفته (تا پنج‌شنبه)', weekly, 'weekly');
@@ -221,8 +234,8 @@ function taskCard(title, list, kind){
   list.forEach(function(t){
     if(multi && t.area!==lastArea){ h+='<div class="sect">'+esc(areaName(t.area))+'</div>'; lastArea=t.area; }
     var r=reportFor(u.id,t.id,kind), st=r?r.status:'';
-    h+='<div class="task" onclick="openReport(\''+t.id+'\')"><div class="dot '+st+'">'+(st==='done'?'✓':st==='partial'?'½':st==='problem'?'!':'')+'</div><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+'</div>'+
-      (r?'<div class="tg"><span class="chip '+st+'">'+STATUS[st]+'</span>'+(r.value?'<span class="chip">عدد: '+fa(r.value)+'</span>':'')+(r.admin_comment?'<span class="chip">💬 نظر مدیر</span>':'')+'</div>':'')+'</div></div>';
+    h+='<div class="task" onclick="openReport(\''+t.id+'\')"><div class="dot '+esc(st)+'">'+(st==='done'?'✓':st==='partial'?'½':st==='problem'?'!':'')+'</div><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+'</div>'+
+      (r?'<div class="tg"><span class="chip '+esc(st)+'">'+esc(STATUS[st]||st)+'</span>'+(r.value?'<span class="chip">عدد: '+esc(fa(r.value))+'</span>':'')+(r.admin_comment?'<span class="chip">💬 نظر مدیر</span>':'')+'</div>':'')+'</div></div>';
   });
   return h+'</div>';
 }
@@ -276,15 +289,15 @@ function viewReports(){
 }
 function dateOpts(sel){ var h='', d=today(); for(var i=0;i<45;i++){ var x=addDays(d,-i); h+='<option value="'+x+'"'+(x===sel?' selected':'')+'>'+jday(x)+'</option>'; } return h; }
 function repItem(r, admin){
-  return '<div class="rep"><div class="row"><div class="grow"><b>'+esc(r.task_title)+'</b> <span class="chip '+r.status+'">'+STATUS[r.status]+'</span>'+(r.value?'<span class="chip">عدد: '+fa(r.value)+'</span>':'')+'</div></div>'+
+  return '<div class="rep"><div class="row"><div class="grow"><b>'+esc(r.task_title)+'</b> <span class="chip '+esc(r.status)+'">'+esc(STATUS[r.status]||r.status)+'</span>'+(r.value?'<span class="chip">عدد: '+esc(fa(r.value))+'</span>':'')+'</div></div>'+
     '<div class="muted">'+(admin?esc(userName(r.user_id))+' · ':'')+esc(areaName(r.area))+' · '+jday(r.date)+'</div>'+
     (r.note?'<div style="margin-top:4px;font-size:14px">'+esc(r.note)+'</div>':'')+
     (r.admin_comment?'<div class="cm">💬 مدیر: '+esc(r.admin_comment)+'</div>':'')+
-    (admin?'<button class="btn ghost" onclick="openComment(\''+r.id+'\')">'+(r.admin_comment?'ویرایش نظر':'نوشتن نظر / بازخورد')+'</button>':'')+'</div>';
+    (admin?'<button class="btn ghost" onclick="openComment(\''+esc(r.id)+'\')">'+(r.admin_comment?'ویرایش نظر':'نوشتن نظر / بازخورد')+'</button>':'')+'</div>';
 }
 function openComment(id){
   var r=S.data.reports.find(function(x){return x.id===id});
-  showModal('<div class="sheet"><h2>نظر مدیر</h2><div class="muted">'+esc(userName(r.user_id))+' · '+esc(r.task_title)+'</div><textarea id="cmt" style="margin-top:10px">'+esc(r.admin_comment||'')+'</textarea><div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveComment(\''+id+'\')">ثبت</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
+  showModal('<div class="sheet"><h2>نظر مدیر</h2><div class="muted">'+esc(userName(r.user_id))+' · '+esc(r.task_title)+'</div><textarea id="cmt" style="margin-top:10px">'+esc(r.admin_comment||'')+'</textarea><div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveComment(\''+esc(id)+'\')">ثبت</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
 }
 async function saveComment(id){
   var c=$('#cmt').value.trim();
@@ -295,7 +308,7 @@ function exportCsv(){
   var f=S.filter, from=f.from||addDays(today(),-6), to=f.to||today();
   var rows=[['تاریخ','نام','حوزه','کار','وضعیت','نتیجه (عدد)','توضیح','نظر مدیر']];
   S.data.reports.filter(function(r){return r.date>=from&&r.date<=to&&(!f.user||r.user_id===f.user)&&(!f.area||r.area===f.area)&&(!f.status||r.status===f.status)})
-    .forEach(function(r){ rows.push([jdate(r.date,{year:'numeric',month:'2-digit',day:'2-digit'}),userName(r.user_id),areaName(r.area),r.task_title,STATUS[r.status],r.value||'',r.note||'',r.admin_comment||'']); });
+    .forEach(function(r){ rows.push([jdate(r.date,{year:'numeric',month:'2-digit',day:'2-digit'}),userName(r.user_id),areaName(r.area),r.task_title,STATUS[r.status]||r.status,r.value||'',r.note||'',r.admin_comment||'']); });
   var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
   if(window.AndroidBridge){ AndroidBridge.shareFile('gozaresh-'+to+'.csv', btoa(unescape(encodeURIComponent(csv)))); return; }
   var a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='gozaresh-'+to+'.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -323,7 +336,7 @@ function viewDash(){
   var goals=S.data.tasks.filter(function(t){return t.active&&t.kind==='goal'});
   if(goals.length){ h+='<div class="card"><h2>🎯 هدف‌های این هفته</h2>'; goals.forEach(function(g){
     var rs=wr.filter(function(r){return r.task_id===g.id}).sort(function(a,b){return b.updated_at-a.updated_at});
-    h+='<div class="rep"><b>'+esc(g.title)+'</b><div class="muted">'+esc(areaName(g.area))+' · '+esc(g.target)+'</div>'+(rs.length?rs.slice(0,3).map(function(r){return '<div style="font-size:13px">'+esc(userName(r.user_id))+': <span class="chip '+r.status+'">'+STATUS[r.status]+'</span>'+(r.value?' عدد '+fa(r.value):'')+' '+esc(r.note||'')+'</div>'}).join(''):'<div class="muted">هنوز گزارشی نیامده</div>')+'</div>'; }); h+='</div>'; }
+    h+='<div class="rep"><b>'+esc(g.title)+'</b><div class="muted">'+esc(areaName(g.area))+' · '+esc(g.target)+'</div>'+(rs.length?rs.slice(0,3).map(function(r){return '<div style="font-size:13px">'+esc(userName(r.user_id))+': <span class="chip '+esc(r.status)+'">'+esc(STATUS[r.status]||r.status)+'</span>'+(r.value?' عدد '+esc(fa(r.value)):'')+' '+esc(r.note||'')+'</div>'}).join(''):'<div class="muted">هنوز گزارشی نیامده</div>')+'</div>'; }); h+='</div>'; }
   var probs=wr.filter(function(r){return r.status==='problem'});
   if(probs.length){ h+='<div class="card"><h2 style="color:var(--bad)">⚠️ کارهای مشکل‌دار این هفته</h2>'; probs.forEach(function(r){h+=repItem(r,true)}); h+='</div>'; }
   h+='<div class="card"><h2>آخرین گزارش‌ها</h2>'; tr.slice(0,15).forEach(function(r){h+=repItem(r,true)}); if(!tr.length) h+='<div class="muted">امروز هنوز گزارشی نیامده.</div>'; h+='</div>';

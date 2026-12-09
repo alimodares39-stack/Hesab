@@ -52,6 +52,10 @@ const CORS = {
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
 const err = (m, s = 400) => json({ error: m }, s);
 const rid = (n = 24) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); };
+// شناسه‌ها فقط حروف انگلیسی، عدد، - و _ (برای جلوگیری از تزریق کد در صفحه)
+const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+const okId = (v, allowEmpty) => (allowEmpty && (v === '' || v == null)) || ID_RE.test(String(v));
+const okIds = v => String(v || '').split(',').filter(Boolean).every(x => ID_RE.test(x));
 const str = (v, max = 2000) => String(v == null ? '' : v).slice(0, max);
 
 async function hashPass(pw, salt) {
@@ -98,17 +102,20 @@ async function handleApi(req, env, path) {
 
   if (path === 'setup') {
     if ((await count()) > 0) return err('سرور قبلاً راه‌اندازی شده است.');
+    if (env.SETUP_CODE && str(body.code, 200) !== env.SETUP_CODE) return err('کد راه‌اندازی اشتباه است.', 403);
     const name = str(body.name, 80) || 'مدیر', username = str(body.username, 40).toLowerCase(), pw = str(body.password, 100);
     if (!/^[a-z0-9._-]{3,}$/.test(username)) return err('نام کاربری باید حداقل ۳ حرف انگلیسی یا عدد باشد.');
     if (pw.length < 6) return err('رمز عبور حداقل ۶ حرف باشد.');
     const salt = rid(8), id = rid(6);
-    const stmts = [db.prepare('INSERT INTO users (id,name,username,pass,salt,role,areas,active,created_at) VALUES (?,?,?,?,?,?,?,1,?)')
-      .bind(id, name, username, await hashPass(pw, salt), salt, 'admin', SEED_AREAS.map(a => a[0]).join(','), Date.now())];
+    const claim = await db.prepare('INSERT INTO users (id,name,username,pass,salt,role,areas,active,created_at) SELECT ?,?,?,?,?,?,?,1,? WHERE NOT EXISTS (SELECT 1 FROM users)')
+      .bind(id, name, username, await hashPass(pw, salt), salt, 'admin', SEED_AREAS.map(a => a[0]).join(','), Date.now()).run();
+    if (!claim.meta || !claim.meta.changes) return err('سرور قبلاً راه‌اندازی شده است.');
+    const stmts = [];
     if (!(await db.prepare('SELECT COUNT(*) AS c FROM areas').first()).c) {
       SEED_AREAS.forEach((a, i) => stmts.push(db.prepare('INSERT INTO areas (id,name,sort) VALUES (?,?,?)').bind(a[0], a[1], i)));
       SEED_TASKS.forEach((t, i) => stmts.push(db.prepare('INSERT INTO tasks (id,area,kind,title,target,assignee,active,sort) VALUES (?,?,?,?,?,\'\',1,?)').bind('t' + (i + 1), t[0], t[1], t[2], t[3], i)));
     }
-    await db.batch(stmts);
+    if (stmts.length) await db.batch(stmts);
     return json(await newSession(db, { id, name, username, role: 'admin', areas: SEED_AREAS.map(a => a[0]).join(','), active: 1 }));
   }
 
@@ -140,7 +147,7 @@ async function handleApi(req, env, path) {
 
   if (path === 'report') {
     const id = str(body.id, 40);
-    if (!id) return err('شناسه گزارش نامعتبر است.');
+    if (!okId(id) || !okId(body.task_id, true) || !okId(body.area, true)) return err('شناسه گزارش نامعتبر است.');
     const ex = await db.prepare('SELECT user_id FROM reports WHERE id = ?').bind(id).first();
     if (ex && ex.user_id !== me.id && !admin) return err('اجازه ویرایش این گزارش را ندارید.', 403);
     const status = ['done', 'partial', 'problem'].includes(body.status) ? body.status : 'done';
@@ -163,11 +170,13 @@ async function handleApi(req, env, path) {
   if (!admin) return err('این بخش فقط برای مدیر است.', 403);
 
   if (path === 'comment') {
+    if (!okId(body.id)) return err('شناسه نامعتبر');
     await db.prepare('UPDATE reports SET admin_comment = ? WHERE id = ?').bind(str(body.comment, 2000), str(body.id, 40)).run();
     return json({ ok: true });
   }
   if (path === 'task') {
     const id = str(body.id, 40);
+    if (!okId(id) || !okId(body.area, true) || !okId(body.assignee, true)) return err('شناسه نامعتبر');
     if (body.delete) { await db.prepare('DELETE FROM tasks WHERE id = ?').bind(id).run(); return json({ ok: true }); }
     const kind = ['goal', 'daily', 'weekly'].includes(body.kind) ? body.kind : 'daily';
     await db.prepare(`INSERT INTO tasks (id,area,kind,title,target,assignee,active,sort) VALUES (?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM tasks))
@@ -176,12 +185,14 @@ async function handleApi(req, env, path) {
     return json({ ok: true });
   }
   if (path === 'area') {
+    if (!okId(body.id)) return err('شناسه نامعتبر');
     await db.prepare(`INSERT INTO areas (id,name,sort) VALUES (?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM areas)) ON CONFLICT(id) DO UPDATE SET name=excluded.name`)
       .bind(str(body.id, 40), str(body.name, 100)).run();
     return json({ ok: true });
   }
   if (path === 'user') {
     const id = str(body.id, 40), username = str(body.username, 40).toLowerCase(), pw = str(body.password, 100);
+    if (!okId(id) || !okIds(body.areas)) return err('شناسه نامعتبر');
     if (!/^[a-z0-9._-]{3,}$/.test(username)) return err('نام کاربری باید حداقل ۳ حرف انگلیسی یا عدد باشد.');
     const dup = await db.prepare('SELECT id FROM users WHERE username = ? AND id != ?').bind(username, id).first();
     if (dup) return err('این نام کاربری قبلاً استفاده شده است.');
