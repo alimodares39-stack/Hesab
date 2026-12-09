@@ -149,8 +149,9 @@ function flush(){
         if (sess()!==k0 || S.owner!==own0) break; // ورود کاربر دیگر: توقف
         var idx = S.outbox.findIndex(mine); if (idx<0) break;
         var it = S.outbox[idx];
-        try{ await api(it.path, it.body); S.outbox.splice(S.outbox.indexOf(it),1); save(); }
+        try{ await api(it.path, it.body); S.outbox.splice(S.outbox.indexOf(it),1); save(); } // ثبت شد: روی همان سرور قبلی ذخیره شده، پس حذف از صف درست است
         catch(e){
+          if (sess()!==k0 || S.owner!==own0) return; // پاسخ دیررس از نشست قبلی: صف دست نخورد
           // خطای شبکه یا خطای موقت سرور: گزارش در صف می‌ماند
           if (e.offline || !e.status || e.status>=500 || e.status===401 || e.status===429){ if(e.offline && sess()===k0) S.online=false; return; }
           S.outbox.splice(S.outbox.indexOf(it),1); save(); toast(e.message);
