@@ -84,8 +84,8 @@ function readJSON(k, def, ok){ try{ var v=JSON.parse(localStorage.getItem(k)); r
 var S = {
   server: localStorage.getItem('server') || '',
   token: localStorage.getItem('token') || '',
-  data: readJSON('cache', null, function(v){ return v && v.user && Array.isArray(v.reports) && Array.isArray(v.tasks); }),
-  outbox: readJSON('outbox', [], Array.isArray),
+  data: readJSON('cache', null, function(v){ return v && v.user && typeof v.user.id==='string' && ['users','areas','tasks','reports'].every(function(k){ return Array.isArray(v[k]); }); }),
+  outbox: readJSON('outbox', [], Array.isArray).filter(function(o){ return o && typeof o==='object' && o.body && typeof o.body.user_id==='string'; }),
   owner: null, // کاربری که سرور برای توکن فعلی تأیید کرده
   tab: null, online: true, filter: {}
 };
@@ -199,13 +199,16 @@ function viewLogin(){
     (BAKED_SERVER.indexOf('__')===0?'<button class="btn ghost full" onclick="changeServer()">تغییر آدرس سرور</button>':'')+'</div>';
 }
 function changeServer(){ S.server=''; localStorage.removeItem('server'); render(); }
+var loginSeq=0;
 async function doLogin(){
-  try{ var r=await api('login',{username:en($('#us').value.trim()),password:en($('#pw').value)}); afterLogin(r); }
-  catch(e){ $('#err').textContent=e.message; }
+  var n=++loginSeq;
+  try{ var r=await api('login',{username:en($('#us').value.trim()),password:en($('#pw').value)}); if(n===loginSeq) afterLogin(r); }
+  catch(e){ if(n===loginSeq) $('#err').textContent=e.message; }
 }
 async function doSetup(){
-  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value),code:en($('#sc').value.trim())}); S.needsSetup=false; afterLogin(r); }
-  catch(e){ $('#err').textContent=e.message; }
+  var n=++loginSeq;
+  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value),code:en($('#sc').value.trim())}); if(n!==loginSeq) return; S.needsSetup=false; afterLogin(r); }
+  catch(e){ if(n===loginSeq) $('#err').textContent=e.message; }
 }
 function afterLogin(r){ S.token=r.token; S.owner=null; S.data=null; localStorage.setItem('token',r.token); localStorage.removeItem('cache'); S.tab=null; render(); sync(); }
 
