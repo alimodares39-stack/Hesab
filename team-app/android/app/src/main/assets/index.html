@@ -111,15 +111,17 @@ function sid(v){ v=String(v==null?'':v); return /^[A-Za-z0-9_-]{1,40}$/.test(v)?
 function saveOutbox(){ localStorage.setItem('outbox',JSON.stringify(S.outbox)); }
 function save(){ saveOutbox(); try{ localStorage.setItem('cache',JSON.stringify(S.data)); }catch(e){ try{ localStorage.removeItem('cache'); }catch(e2){} } }
 
+function sess(){ return S.server+'|'+S.token; }
 async function api(path, body){
+  var k0=sess();
   var opt={method: body===undefined?'GET':'POST', headers:{'Content-Type':'application/json'}};
   if (S.token) opt.headers['Authorization']='Bearer '+S.token;
   if (body!==undefined) opt.body=JSON.stringify(body);
   var r;
   try { r = await fetch(S.server.replace(/\/$/,'')+'/api/'+path, opt); }
-  catch(e){ var er=new Error('اتصال به سرور برقرار نشد. اینترنت را بررسی کنید.'); er.offline=true; throw er; }
+  catch(e){ var er=new Error('اتصال به سرور برقرار نشد. اینترنت را بررسی کنید.'); er.offline=true; er.stale=sess()!==k0; throw er; }
   var j={}; try{ j = await r.json(); }catch(e){}
-  if (r.status===401 && path!=='login' && opt.headers['Authorization']==='Bearer '+S.token){ logout(true); }
+  if (r.status===401 && path!=='login' && S.token && sess()===k0){ logout(true); }
   if (!r.ok){ var e2=new Error(j.error || ('خطای سرور ('+r.status+')')); e2.status=r.status; throw e2; }
   return j;
 }
@@ -129,28 +131,28 @@ async function api(path, body){
 function mine(o){ return !!S.owner && o.server===S.server && o.body && o.body.user_id===S.owner; }
 function pending(){ var u=S.owner||(S.data&&S.data.user.id); return S.outbox.filter(function(o){ return o.server===S.server && o.body && o.body.user_id===u; }).length; }
 async function sync(quiet){
-  var tok=S.token;
+  var k=sess();
   try{
     var d = await api('bootstrap');
-    if(tok!==S.token) return;
+    if(k!==sess()) return;
     S.data = d; S.owner = d.user.id; S.online = true; save();
-    if(pending()){ await flush(); d = await api('bootstrap'); if(tok!==S.token) return; S.data = d; save(); }
-  }catch(e){ if(e.offline){S.online=false} else if(!quiet) toast(e.message); }
+    if(pending()){ await flush(); if(k!==sess()) return; d = await api('bootstrap'); if(k!==sess()) return; S.data = d; save(); }
+  }catch(e){ if(k!==sess()) return; if(e.offline){S.online=false} else if(!quiet) toast(e.message); }
   render();
 }
 var flushing=null;
 function flush(){
   if(!flushing) flushing=(async function(){
     try{
-      var tok0=S.token, own0=S.owner;
+      var k0=sess(), own0=S.owner;
       while (true){
-        if (S.token!==tok0 || S.owner!==own0) break; // ورود کاربر دیگر: توقف
+        if (sess()!==k0 || S.owner!==own0) break; // ورود کاربر دیگر: توقف
         var idx = S.outbox.findIndex(mine); if (idx<0) break;
         var it = S.outbox[idx];
         try{ await api(it.path, it.body); S.outbox.splice(S.outbox.indexOf(it),1); save(); }
         catch(e){
           // خطای شبکه یا خطای موقت سرور: گزارش در صف می‌ماند
-          if (e.offline || !e.status || e.status>=500 || e.status===401 || e.status===429){ if(e.offline) S.online=false; return; }
+          if (e.offline || !e.status || e.status>=500 || e.status===401 || e.status===429){ if(e.offline && sess()===k0) S.online=false; return; }
           S.outbox.splice(S.outbox.indexOf(it),1); save(); toast(e.message);
         }
       }
@@ -260,6 +262,7 @@ function taskCard(title, list, kind){
 }
 function openReport(taskId){
   var t=taskId?S.data.tasks.find(function(x){return x.id===taskId}):null, u=me();
+  if(taskId && !t) return;
   var r=t?reportFor(u.id,t.id,t.kind==='daily'?'daily':'weekly'):null;
   var st=r?r.status:'done';
   var h='<div class="sheet"><div class="row"><h2 class="grow" style="margin:0">'+(t?esc(t.title):'گزارش کار دیگر')+'</h2><button class="btn ghost" onclick="closeModal()">بستن</button></div>';
@@ -319,11 +322,12 @@ function repItem(r, admin){
 }
 function openComment(id){
   var r=S.data.reports.find(function(x){return x.id===id});
+  if(!r) return;
   showModal('<div class="sheet"><h2>نظر مدیر</h2><div class="muted">'+esc(userName(r.user_id))+' · '+esc(r.task_title)+'</div><textarea id="cmt" style="margin-top:10px">'+esc(r.admin_comment||'')+'</textarea><div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveComment(\''+sid(id)+'\')">ثبت</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
 }
 async function saveComment(id){
   var c=$('#cmt').value.trim();
-  try{ await api('comment',{id:id,comment:c}); var r=S.data.reports.find(function(x){return x.id===id}); r.admin_comment=c; save(); closeModal(); render(); toast('ثبت شد'); }
+  try{ await api('comment',{id:id,comment:c}); var r=S.data.reports.find(function(x){return x.id===id}); if(r) r.admin_comment=c; save(); closeModal(); render(); toast('ثبت شد'); }
   catch(e){ toast(e.message); }
 }
 function exportCsv(){
@@ -385,6 +389,7 @@ function viewTasks(){
 }
 function editTask(id){
   var t=id?S.data.tasks.find(function(x){return x.id===id}):{kind:'daily',area:(S.data.areas[0]||{}).id,active:1,title:'',target:'',assignee:''};
+  if(!t) return;
   var emps=S.data.users.filter(function(u){return u.role!=='admin'});
   showModal('<div class="sheet"><h2>'+(id?'ویرایش کار':'کار جدید')+'</h2>'+
     '<label>حوزه</label><select id="tarea">'+S.data.areas.map(function(a){return '<option value="'+a.id+'"'+(a.id===t.area?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>'+
@@ -420,6 +425,7 @@ function viewTeam(){
 }
 function editUser(id){
   var u=id?S.data.users.find(function(x){return x.id===id}):{name:'',username:'',role:'employee',areas:'',active:1};
+  if(!u) return;
   var ar=(u.areas||'').split(',');
   showModal('<div class="sheet"><h2>'+(id?'ویرایش':'هم‌تیمی جدید')+'</h2>'+
     '<label>نام</label><input id="unm" value="'+esc(u.name)+'">'+
