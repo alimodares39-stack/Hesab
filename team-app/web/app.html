@@ -85,7 +85,7 @@ var KIND = {goal:'هدف هفته', daily:'روزانه', weekly:'هفتگی'};
 function readJSON(k, def, ok){ try{ var v=JSON.parse(localStorage.getItem(k)); return (v!=null && ok(v)) ? v : def; }catch(e){ return def; } }
 var S = {
   server: localStorage.getItem('server') || '',
-  token: localStorage.getItem('token') || '',
+  token: '', // پایین‌تر فقط از رکورد نشست همان سرور خوانده می‌شود
   // کش فقط وقتی استفاده می‌شود که با همین توکن و سرور ذخیره شده باشد (تب دیگری با حساب دیگر نتواند آن را عوض کند)
   data: readJSON('cache', null, function(v){ return v && v.user && typeof v.user.id==='string' && ['users','areas','tasks','reports'].every(function(k){ return Array.isArray(v[k]) && v[k].every(function(x){ return x && typeof x==='object' && typeof x.id==='string'; }); }); }),
   outbox: loadOutbox(),
@@ -93,9 +93,16 @@ var S = {
   tab: null, online: true, filter: {}
 };
 if (!S.server) {
-  if (BAKED_SERVER.indexOf('__') !== 0) S.server = BAKED_SERVER;
+  if (BAKED_SERVER.indexOf('__') !== 0 && okOrigin(BAKED_SERVER)) S.server = BAKED_SERVER;
   else if (location.protocol.indexOf('http') === 0 && location.hostname !== 'appassets.androidplatform.net') S.server = location.origin;
 }
+// توکن همراه سروری که آن را داده ذخیره می‌شود؛ اگر سرور انتخاب‌شده فرق کند، خارج‌شده شروع می‌کنیم
+(function(){
+  var old=localStorage.getItem('token');
+  if(old!==null){ if(!localStorage.getItem('session') && S.server) localStorage.setItem('session',JSON.stringify({server:S.server,token:old})); localStorage.removeItem('token'); }
+  var ses=readJSON('session', null, function(v){ return v && typeof v.server==='string' && typeof v.token==='string' && v.token.length>0; });
+  if(ses && ses.server===S.server) S.token=ses.token;
+})();
 if (S.data && S.data._k!==sess()) S.data=null; // کش متعلق به نشست دیگری است
 function $(s, r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -110,6 +117,8 @@ function jday(d){return jdate(d,{weekday:'long',day:'numeric',month:'long'})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
 // شناسه امن برای قرار دادن در onclick (هر چیز دیگری حذف می‌شود)
+// فقط https (یا http روی همین دستگاه برای آزمایش)
+function okOrigin(v){ try{ var u=new URL(v); return (u.protocol==='https:' || (u.protocol==='http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname))) && !u.username && !u.password && u.pathname==='/' && !u.search && !u.hash; }catch(e){ return false; } }
 function sid(v){ v=String(v==null?'':v); return /^[A-Za-z0-9_-]{1,40}$/.test(v)?v:''; }
 // صف گزارش‌ها جدا و اول ذخیره می‌شود تا پر شدن حافظه با کش، گزارش را از بین نبرد
 function loadOutbox(){ return readJSON('outbox', [], Array.isArray).filter(function(o){ return o && typeof o==='object' && o.body && typeof o.body.user_id==='string'; }); }
@@ -136,13 +145,16 @@ async function api(path, body){
 // فقط وقتی ارسال می‌شود که سرور همین کاربر را برای همین توکن تأیید کرده باشد
 function mine(o){ return !!S.owner && o.server===S.server && o.body && o.body.user_id===S.owner; }
 function pending(){ var u=S.owner||(S.data&&S.data.user.id); return S.outbox.filter(function(o){ return o.server===S.server && o.body && o.body.user_id===u; }).length; }
+// هر درخواست شماره می‌گیرد و پاسخ قدیمی‌تر روی پاسخ تازه‌تر نوشته نمی‌شود
+var bootSeq=0, bootApplied=0;
+async function boot(k){ var n=++bootSeq, d=await api('bootstrap'); if(k!==sess() || n<bootApplied) return null; bootApplied=n; return d; }
 async function sync(quiet){
   var k=sess();
   try{
-    var d = await api('bootstrap');
+    var d = await boot(k);
     if(k!==sess()) return;
-    S.data = d; S.owner = d.user.id; S.online = true; save();
-    if(pending()){ await flush(); if(k!==sess()) return; d = await api('bootstrap'); if(k!==sess()) return; S.data = d; save(); }
+    if(d){ S.data = d; S.owner = d.user.id; S.online = true; save(); }
+    if(S.owner && pending()){ await flush(); if(k!==sess()) return; d = await boot(k); if(k!==sess()) return; if(d){ S.data = d; save(); } }
   }catch(e){ if(k!==sess()) return; if(e.offline){S.online=false} else if(!quiet) toast(e.message); }
   render();
 }
@@ -177,7 +189,7 @@ function logout(expired){
   if(!expired){ api('logout',{}).catch(function(){}); }
   S.owner=null; closeModal();
   // صف گزارش‌ها نگه داشته می‌شود و فقط با ورود دوباره همان کاربر روی همان سرور ارسال می‌شود
-  S.token=''; S.data=null; localStorage.removeItem('token'); localStorage.removeItem('cache'); save();
+  S.token=''; S.data=null; localStorage.removeItem('session'); localStorage.removeItem('cache'); save();
   render();
   if(expired) toast('دوباره وارد شوید');
 }
@@ -191,10 +203,15 @@ function viewServer(){
 }
 async function setServer(){
   var v=$('#srv').value.trim(); if(!v) return;
-  if(!/^https?:\/\//.test(v)) v='https://'+v;
-  S.server=v.replace(/\/$/,'');
-  try{ var st=await fetchStatus(); localStorage.setItem('server',S.server); S.needsSetup=st.needsSetup; render(); }
-  catch(e){ $('#err').textContent='سرور پیدا نشد: '+e.message; }
+  if(!/^https?:\/\//i.test(v)) v='https://'+v;
+  if(!okOrigin(v)){ $('#err').textContent='آدرس باید فقط دامنه و با https باشد، مثل https://team.example.workers.dev'; return; }
+  var prev=S.server, n=++loginSeq; S.server=v.replace(/\/$/,'');
+  try{
+    var st=await fetchStatus(); if(n!==loginSeq) return;
+    if(typeof st.needsSetup!=='boolean') throw new Error('این آدرس سرور برنامه نیست');
+    localStorage.setItem('server',S.server); S.needsSetup=st.needsSetup; render();
+  }
+  catch(e){ if(n!==loginSeq) return; S.server=prev; $('#err').textContent='سرور پیدا نشد: '+e.message; }
 }
 async function fetchStatus(){ return api('status'); }
 function viewLogin(){
@@ -215,15 +232,24 @@ function changeServer(){ loginSeq++; S.server=''; localStorage.removeItem('serve
 var loginSeq=0;
 async function doLogin(){
   var n=++loginSeq, srv=S.server;
-  try{ var r=await api('login',{username:en($('#us').value.trim()),password:en($('#pw').value)}); if(n===loginSeq && srv===S.server) afterLogin(r); }
+  try{ var r=await api('login',{username:en($('#us').value.trim()),password:en($('#pw').value)}); if(n===loginSeq && srv===S.server){ if(!okTok(r)) throw new Error('پاسخ نامعتبر از سرور'); afterLogin(r); } }
   catch(e){ if(n===loginSeq) $('#err').textContent=e.message; }
 }
+function okTok(r){ return r && typeof r.token==='string' && r.token.length>0; }
+var settingUp=false;
 async function doSetup(){
+  if(settingUp) return; settingUp=true; // فقط یک درخواست راه‌اندازی در هر لحظه
   var n=++loginSeq, srv=S.server;
-  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value),code:en($('#sc').value.trim())}); if(n!==loginSeq || srv!==S.server) return; S.needsSetup=false; afterLogin(r); }
-  catch(e){ if(n===loginSeq) $('#err').textContent=e.message; }
+  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value),code:en($('#sc').value.trim())}); if(n!==loginSeq || srv!==S.server) return; if(!okTok(r)) throw new Error('پاسخ نامعتبر از سرور'); S.needsSetup=false; afterLogin(r); }
+  catch(e){
+    if(n!==loginSeq) return;
+    // اگر حساب مدیر را درخواست یا تب دیگری ساخته، به صفحه ورود برمی‌گردیم
+    try{ var st=await fetchStatus(); if(n===loginSeq && srv===S.server && st.needsSetup===false){ S.needsSetup=false; render(); toast('سرور قبلاً راه‌اندازی شده. وارد شوید.'); return; } }catch(e2){}
+    if(n===loginSeq) $('#err').textContent=e.message;
+  }
+  finally{ settingUp=false; }
 }
-function afterLogin(r){ S.token=r.token; S.owner=null; S.data=null; localStorage.setItem('token',r.token); localStorage.removeItem('cache'); S.tab=null; render(); sync(); }
+function afterLogin(r){ S.token=r.token; S.owner=null; S.data=null; localStorage.setItem('session',JSON.stringify({server:S.server,token:r.token})); localStorage.removeItem('cache'); S.tab=null; render(); sync(); }
 
 // ---------- داده‌های کمکی ----------
 function me(){ return S.data.user; }
@@ -294,6 +320,7 @@ function openReport(taskId){
 function pickSt(b){ b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); }
 function sendReport(taskId, existingId, existingDate){
   var t=taskId?S.data.tasks.find(function(x){return x.id===taskId}):null;
+  if(taskId && !t){ toast('این کار را مدیر حذف کرده است. متن را کپی کنید و از «گزارش کار دیگر» ثبت کنید.'); return; } // فرم باز می‌ماند تا متن از دست نرود
   var title=t?t.title:($('#rtitle').value.trim());
   if(!title){ toast('عنوان کار را بنویسید'); return; }
   var ex = existingId && S.data.reports.find(function(x){return x.id===existingId});
@@ -310,10 +337,18 @@ function sendReport(taskId, existingId, existingDate){
 }
 
 // ---------- گزارش‌ها (هر دو نقش) ----------
+// گزارش‌های ارسال‌نشده همین کاربر روی همین سرور هم در فهرست دیده شوند (آخرین نسخه هر گزارش)
+function withPending(reports){
+  var u=S.owner||(S.data&&S.data.user.id), by={};
+  S.outbox.forEach(function(o){ if(o.path==='report' && o.server===S.server && o.body && o.body.user_id===u && (!by[o.body.id] || o.body.updated_at>by[o.body.id].updated_at)) by[o.body.id]=o.body; });
+  var out=reports.map(function(r){ var p=by[r.id]; if(!p) return r; delete by[r.id]; return p.updated_at>=(r.updated_at||0)?Object.assign({},r,p,{admin_comment:r.admin_comment,_pending:true}):r; });
+  Object.keys(by).forEach(function(id){ out.unshift(Object.assign({},by[id],{_pending:true})); });
+  return out.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.updated_at||0)-(a.updated_at||0); });
+}
 function viewReports(){
   var f=S.filter, admin=isAdmin();
   var from=f.from||addDays(today(),-6), to=f.to||today();
-  var list=S.data.reports.filter(function(r){
+  var list=withPending(S.data.reports).filter(function(r){
     return r.date>=from && r.date<=to && (!f.user||r.user_id===f.user) && (!f.area||r.area===f.area) && (!f.status||r.status===f.status) && (admin||r.user_id===me().id);
   });
   var h='<div class="card"><div class="row">';
@@ -330,7 +365,7 @@ function viewReports(){
 }
 function dateOpts(sel){ var h='', d=today(); for(var i=0;i<45;i++){ var x=addDays(d,-i); h+='<option value="'+x+'"'+(x===sel?' selected':'')+'>'+jday(x)+'</option>'; } return h; }
 function repItem(r, admin){
-  return '<div class="rep"><div class="row"><div class="grow"><b>'+esc(r.task_title)+'</b> <span class="chip '+esc(r.status)+'">'+esc(STATUS[r.status]||r.status)+'</span>'+(r.value?'<span class="chip">عدد: '+esc(fa(r.value))+'</span>':'')+'</div></div>'+
+  return '<div class="rep"><div class="row"><div class="grow"><b>'+esc(r.task_title)+'</b> <span class="chip '+esc(r.status)+'">'+esc(STATUS[r.status]||r.status)+'</span>'+(r.value?'<span class="chip">عدد: '+esc(fa(r.value))+'</span>':'')+(r._pending?'<span class="chip">⏳ در صف ارسال</span>':'')+'</div></div>'+
     '<div class="muted">'+(admin?esc(userName(r.user_id))+' · ':'')+esc(areaName(r.area))+' · '+jday(r.date)+'</div>'+
     (r.note?'<div style="margin-top:4px;font-size:14px">'+esc(r.note)+'</div>':'')+
     (r.admin_comment?'<div class="cm">💬 مدیر: '+esc(r.admin_comment)+'</div>':'')+

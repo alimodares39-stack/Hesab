@@ -166,9 +166,12 @@ async function handleApi(req, env, path) {
     if (ex && ex.user_id !== me.id && !admin) return err('اجازه ویرایش این گزارش را ندارید.', 403);
     const status = ['done', 'partial', 'problem'].includes(body.status) ? body.status : 'done';
     const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : teheranToday();
-    await db.prepare(`INSERT INTO reports (id,user_id,task_id,task_title,area,date,status,value,note,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(id) DO UPDATE SET task_id=excluded.task_id, task_title=excluded.task_title, area=excluded.area, status=excluded.status, value=excluded.value, note=excluded.note, updated_at=excluded.updated_at`)
-      .bind(id, ex ? ex.user_id : me.id, str(body.task_id, 40), str(body.task_title, 300), str(body.area, 40), date, status, str(body.value, 30), str(body.note, 3000), Date.now()).run();
+    const res = await db.prepare(`INSERT INTO reports (id,user_id,task_id,task_title,area,date,status,value,note,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET task_id=excluded.task_id, task_title=excluded.task_title, area=excluded.area, status=excluded.status, value=excluded.value, note=excluded.note, updated_at=excluded.updated_at
+      WHERE reports.user_id = ? OR ? = 1`)
+      .bind(id, ex ? ex.user_id : me.id, str(body.task_id, 40), str(body.task_title, 300), str(body.area, 40), date, status, str(body.value, 30), str(body.note, 3000), Date.now(), me.id, admin ? 1 : 0).run();
+    // اگر هم‌زمان کس دیگری همین شناسه را ساخته باشد، شرط بالا نوشتن را رد می‌کند
+    if (!res.meta || !res.meta.changes) return err('اجازه ویرایش این گزارش را ندارید.', 403);
     return json({ ok: true });
   }
 
@@ -225,7 +228,11 @@ async function handleApi(req, env, path) {
       await db.prepare('INSERT INTO users (id,name,username,pass,salt,role,areas,active,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
         .bind(id, str(body.name, 80), username, await hashPass(pw, salt), salt, role, str(body.areas, 300), active, Date.now()).run();
     } else {
-      await db.prepare('UPDATE users SET name=?, username=?, role=?, areas=?, active=? WHERE id=?').bind(str(body.name, 80), username, role, str(body.areas, 300), active, id).run();
+      // برداشتن مدیر یا غیرفعال‌کردن فقط وقتی که مدیر فعال دیگری بماند (در همان دستور، برای درخواست‌های هم‌زمان)
+      const up = await db.prepare(`UPDATE users SET name=?, username=?, role=?, areas=?, active=? WHERE id=?
+        AND (? = 1 OR EXISTS (SELECT 1 FROM users o WHERE o.id != ? AND o.role = 'admin' AND o.active = 1))`)
+        .bind(str(body.name, 80), username, role, str(body.areas, 300), active, id, role === 'admin' && active ? 1 : 0, id).run();
+      if (!up.meta || !up.meta.changes) return err('دست‌کم یک مدیر فعال باید بماند.', 409);
       if (pw) { const salt = rid(8); await db.batch([db.prepare('UPDATE users SET pass=?, salt=? WHERE id=?').bind(await hashPass(pw, salt), salt, id), db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').bind(id, me._token)]); }
       if (!active) await db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
     }

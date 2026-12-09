@@ -8,8 +8,9 @@ const rawServer = (process.argv[2] || process.env.TEAM_SERVER_URL || '').trim();
 let server = '';
 if (rawServer) {
   const u = new URL(rawServer);
-  if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.pathname !== '/' || u.search || u.hash)
-    throw new Error('Server URL must be an http(s) origin with no path, query, fragment or credentials: ' + rawServer);
+  // صفحه داخل APK روی https بارگذاری می‌شود و WebView درخواست http را مسدود می‌کند
+  if (u.protocol !== 'https:' || u.username || u.password || u.pathname !== '/' || u.search || u.hash)
+    throw new Error('Server URL must be an https origin with no path, query, fragment or credentials: ' + rawServer);
   server = u.origin;
 }
 const src = fs.readFileSync(path.join(root, 'worker', 'src.js'), 'utf8');
