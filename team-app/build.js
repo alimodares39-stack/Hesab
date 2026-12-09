@@ -1,0 +1,13 @@
+// ساخت فایل‌های نهایی: worker/worker.js (برای Cloudflare) و android/app/src/main/assets/index.html (برای APK)
+// استفاده: node build.js [آدرس سرور برای قراردادن در APK]
+const fs = require('fs'), path = require('path');
+const root = __dirname;
+const font = fs.readFileSync(path.join(root, '..', 'vazirmatn.woff2')).toString('base64');
+const html = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace('__FONT__', font);
+const server = (process.argv[2] || process.env.TEAM_SERVER_URL || '').trim().replace(/\/$/, '');
+const src = fs.readFileSync(path.join(root, 'worker', 'src.js'), 'utf8');
+fs.writeFileSync(path.join(root, 'worker', 'worker.js'), '// فایل ساخته‌شده؛ این را در Cloudflare کپی کنید. منبع: src.js و ../web/app.html\n' + src.replace('__APP_HTML__', () => JSON.stringify(html)));
+const assets = path.join(root, 'android', 'app', 'src', 'main', 'assets');
+fs.mkdirSync(assets, { recursive: true });
+fs.writeFileSync(path.join(assets, 'index.html'), server ? html.replace("'__SERVER__'", () => JSON.stringify(server)) : html);
+console.log('ok', server ? 'server=' + server : '(no baked server)');

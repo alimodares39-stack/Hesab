@@ -1,0 +1,217 @@
+// سرور «برنامه کار تیم» روی Cloudflare Workers + D1 (رایگان)
+// این فایل منبع است؛ build.js آن را همراه با صفحه وب در worker.js می‌سازد.
+const APP_HTML = __APP_HTML__;
+
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT NOT NULL, username TEXT UNIQUE NOT NULL, pass TEXT NOT NULL, salt TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'employee', areas TEXT DEFAULT '', active INTEGER DEFAULT 1, created_at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, created_at INTEGER)`,
+  `CREATE TABLE IF NOT EXISTS areas (id TEXT PRIMARY KEY, name TEXT NOT NULL, sort INTEGER DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, area TEXT, kind TEXT, title TEXT, target TEXT, assignee TEXT DEFAULT '', active INTEGER DEFAULT 1, sort INTEGER DEFAULT 0)`,
+  `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, task_id TEXT, task_title TEXT, area TEXT, date TEXT, status TEXT, value TEXT, note TEXT, admin_comment TEXT DEFAULT '', updated_at INTEGER)`,
+  `CREATE INDEX IF NOT EXISTS rep_date ON reports(date)`,
+];
+
+const SEED_AREAS = [
+  ['fridge', 'یخچال و استیل صنعتی'],
+  ['espresso', 'اسپرسوساز خانگی (اینستاگرام)'],
+  ['cafe', 'تجهیزات کافه و دان قهوه'],
+];
+const SEED_TASKS = [
+  ['fridge','goal','۱۰ پیش‌فاکتور و ۳ فروش قطعی','تمرکز روی قصابی، پروتئینی و فست‌فودهای منطقه'],
+  ['fridge','daily','تماس با مشتریان جدید (قصابی، پروتئینی، فست‌فود، رستوران)','حداقل ۲۰ تماس و ثبت نتیجه هر تماس'],
+  ['fridge','daily','پیگیری پیش‌فاکتورهای باز','تماس با همه کسانی که پیش‌فاکتور گرفته‌اند؛ دلیل نخریدن را بنویس'],
+  ['fridge','daily','ارسال کاتالوگ، عکس و قیمت در واتساپ','هر مشتری علاقه‌مند همان روز کاتالوگ و قیمت بگیرد'],
+  ['fridge','daily','هماهنگی ارسال، تحویل و نصب سفارش‌ها','هیچ سفارشی بدون تاریخ تحویل مشخص نماند'],
+  ['fridge','weekly','بازدید حضوری از فروشگاه‌ها و رستوران‌ها','حداقل ۵ بازدید با کاتالوگ و کارت ویزیت'],
+  ['fridge','weekly','به‌روزرسانی لیست قیمت و موجودی','تا شنبه آماده و برای مدیر ارسال شود'],
+  ['fridge','weekly','تماس رضایت‌سنجی با خریداران هفته قبل','همه خریداران تماس بگیرند؛ معرفی مشتری جدید بخواه'],
+  ['fridge','weekly','عکس و ویدیو از پروژه‌های نصب‌شده','حداقل ۲ نمونه کار جدید'],
+  ['espresso','goal','۸ فروش اسپرسوساز از اینستاگرام','تبدیل پرسش قیمت به خرید'],
+  ['espresso','daily','پاسخ به دایرکت‌ها و کامنت‌ها','هیچ پیامی بیش از ۱ ساعت بی‌جواب نماند؛ تعداد دایرکت‌ها را بنویس'],
+  ['espresso','daily','انتشار استوری','حداقل ۳ استوری: محصول، رضایت مشتری، پیشنهاد روز'],
+  ['espresso','daily','پیگیری کسانی که قیمت پرسیدند و نخریدند','به همه پرسش‌های دیروز پیام پیگیری بده'],
+  ['espresso','daily','ثبت سفارش‌ها و ارسال بسته‌ها','ارسال همان روز یا فردا صبح؛ کد رهگیری برای مشتری'],
+  ['espresso','weekly','تولید و انتشار پست و ریلز','۳ پست یا ریلز: آموزش، مقایسه مدل‌ها، معرفی محصول'],
+  ['espresso','weekly','بررسی آمار پیج','فالوور، بازدید، تعداد دایرکت و فروش هفته'],
+  ['espresso','weekly','پیام به خریداران قبلی برای دان قهوه و لوازم جانبی','حداقل ۱۰ خریدار قبلی'],
+  ['espresso','weekly','هماهنگی موجودی با انبار یا تأمین‌کننده','مدل‌های پرفروش ناموجود نشوند'],
+  ['cafe','goal','۳ کافه جدید و فروش ۳۰ کیلو دان','جذب کافه‌های تازه‌تأسیس و سفارش تکراری دان'],
+  ['cafe','daily','تماس با کافه‌ها و کافه‌های در حال تأسیس','حداقل ۱۰ تماس؛ نیاز هر کافه را بنویس'],
+  ['cafe','daily','پیگیری سفارش تکراری دان قهوه','کافه‌هایی که دانشان رو به اتمام است سفارش بدهند'],
+  ['cafe','daily','کنترل موجودی دان و تاریخ رست','دان کهنه فروخته نشود؛ کمبودها را گزارش کن'],
+  ['cafe','weekly','بازدید از کافه‌ها با نمونه دان','حداقل ۳ بازدید با نمونه رایگان و لیست قیمت'],
+  ['cafe','weekly','گزارش فروش هفته (کیلو دان و تجهیزات)','مقدار فروش، مشتریان جدید و از دست‌رفته'],
+];
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Max-Age': '86400',
+};
+const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
+const err = (m, s = 400) => json({ error: m }, s);
+const rid = (n = 24) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); };
+const str = (v, max = 2000) => String(v == null ? '' : v).slice(0, max);
+
+async function hashPass(pw, salt) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 10000 }, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+let ready = false;
+async function init(db) {
+  if (ready) return;
+  await db.batch(SCHEMA.map(s => db.prepare(s)));
+  ready = true;
+}
+
+async function auth(req, db) {
+  const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!t) return null;
+  const u = await db.prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND u.active = 1').bind(t).first();
+  if (u) u._token = t;
+  return u;
+}
+const pubUser = u => ({ id: u.id, name: u.name, username: u.username, role: u.role, areas: u.areas || '', active: u.active });
+
+async function newSession(db, u) {
+  const token = rid();
+  await db.prepare('INSERT INTO sessions (token, user_id, created_at) VALUES (?,?,?)').bind(token, u.id, Date.now()).run();
+  return { token, user: pubUser(u) };
+}
+
+function teheranToday() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function daysAgo(d, n) { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }
+
+async function handleApi(req, env, path) {
+  const db = env.DB;
+  if (!db) return err('دیتابیس D1 به Worker وصل نشده (Binding با نام DB بسازید).', 500);
+  await init(db);
+  const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+  const count = async () => (await db.prepare('SELECT COUNT(*) AS c FROM users').first()).c;
+
+  if (path === 'status') return json({ ok: true, needsSetup: (await count()) === 0 });
+
+  if (path === 'setup') {
+    if ((await count()) > 0) return err('سرور قبلاً راه‌اندازی شده است.');
+    const name = str(body.name, 80) || 'مدیر', username = str(body.username, 40).toLowerCase(), pw = str(body.password, 100);
+    if (!/^[a-z0-9._-]{3,}$/.test(username)) return err('نام کاربری باید حداقل ۳ حرف انگلیسی یا عدد باشد.');
+    if (pw.length < 6) return err('رمز عبور حداقل ۶ حرف باشد.');
+    const salt = rid(8), id = rid(6);
+    const stmts = [db.prepare('INSERT INTO users (id,name,username,pass,salt,role,areas,active,created_at) VALUES (?,?,?,?,?,?,?,1,?)')
+      .bind(id, name, username, await hashPass(pw, salt), salt, 'admin', SEED_AREAS.map(a => a[0]).join(','), Date.now())];
+    if (!(await db.prepare('SELECT COUNT(*) AS c FROM areas').first()).c) {
+      SEED_AREAS.forEach((a, i) => stmts.push(db.prepare('INSERT INTO areas (id,name,sort) VALUES (?,?,?)').bind(a[0], a[1], i)));
+      SEED_TASKS.forEach((t, i) => stmts.push(db.prepare('INSERT INTO tasks (id,area,kind,title,target,assignee,active,sort) VALUES (?,?,?,?,?,\'\',1,?)').bind('t' + (i + 1), t[0], t[1], t[2], t[3], i)));
+    }
+    await db.batch(stmts);
+    return json(await newSession(db, { id, name, username, role: 'admin', areas: SEED_AREAS.map(a => a[0]).join(','), active: 1 }));
+  }
+
+  if (path === 'login') {
+    const username = str(body.username, 40).toLowerCase();
+    const u = await db.prepare('SELECT * FROM users WHERE username = ?').bind(username).first();
+    if (!u || (await hashPass(str(body.password, 100), u.salt)) !== u.pass) return err('نام کاربری یا رمز اشتباه است.', 401);
+    if (!u.active) return err('حساب شما غیرفعال است. با مدیر تماس بگیرید.', 403);
+    return json(await newSession(db, u));
+  }
+
+  const me = await auth(req, db);
+  if (!me) return err('ابتدا وارد شوید.', 401);
+  const admin = me.role === 'admin';
+
+  if (path === 'logout') { await db.prepare('DELETE FROM sessions WHERE token = ?').bind(me._token).run(); return json({ ok: true }); }
+
+  if (path === 'bootstrap') {
+    const from = daysAgo(teheranToday(), 62);
+    const [areas, tasks, users, reports] = await Promise.all([
+      db.prepare('SELECT id,name FROM areas ORDER BY sort, rowid').all(),
+      db.prepare('SELECT * FROM tasks ORDER BY sort, rowid').all(),
+      admin ? db.prepare('SELECT * FROM users ORDER BY role, created_at').all() : db.prepare('SELECT * FROM users WHERE id = ?').bind(me.id).all(),
+      admin ? db.prepare('SELECT * FROM reports WHERE date >= ? ORDER BY date DESC, updated_at DESC').bind(from).all()
+            : db.prepare('SELECT * FROM reports WHERE date >= ? AND user_id = ? ORDER BY date DESC, updated_at DESC').bind(from, me.id).all(),
+    ]);
+    return json({ user: pubUser(me), areas: areas.results, tasks: tasks.results, users: users.results.map(pubUser), reports: reports.results });
+  }
+
+  if (path === 'report') {
+    const id = str(body.id, 40);
+    if (!id) return err('شناسه گزارش نامعتبر است.');
+    const ex = await db.prepare('SELECT user_id FROM reports WHERE id = ?').bind(id).first();
+    if (ex && ex.user_id !== me.id && !admin) return err('اجازه ویرایش این گزارش را ندارید.', 403);
+    const status = ['done', 'partial', 'problem'].includes(body.status) ? body.status : 'done';
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(body.date) ? body.date : teheranToday();
+    await db.prepare(`INSERT INTO reports (id,user_id,task_id,task_title,area,date,status,value,note,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET task_id=excluded.task_id, task_title=excluded.task_title, area=excluded.area, status=excluded.status, value=excluded.value, note=excluded.note, updated_at=excluded.updated_at`)
+      .bind(id, ex ? ex.user_id : me.id, str(body.task_id, 40), str(body.task_title, 300), str(body.area, 40), date, status, str(body.value, 30), str(body.note, 3000), Date.now()).run();
+    return json({ ok: true });
+  }
+
+  if (path === 'password') {
+    if ((await hashPass(str(body.old, 100), me.salt)) !== me.pass) return err('رمز فعلی اشتباه است.');
+    if (str(body.new).length < 4) return err('رمز جدید حداقل ۴ حرف باشد.');
+    const salt = rid(8);
+    await db.prepare('UPDATE users SET pass = ?, salt = ? WHERE id = ?').bind(await hashPass(str(body.new, 100), salt), salt, me.id).run();
+    return json({ ok: true });
+  }
+
+  // ----- فقط مدیر -----
+  if (!admin) return err('این بخش فقط برای مدیر است.', 403);
+
+  if (path === 'comment') {
+    await db.prepare('UPDATE reports SET admin_comment = ? WHERE id = ?').bind(str(body.comment, 2000), str(body.id, 40)).run();
+    return json({ ok: true });
+  }
+  if (path === 'task') {
+    const id = str(body.id, 40);
+    if (body.delete) { await db.prepare('DELETE FROM tasks WHERE id = ?').bind(id).run(); return json({ ok: true }); }
+    const kind = ['goal', 'daily', 'weekly'].includes(body.kind) ? body.kind : 'daily';
+    await db.prepare(`INSERT INTO tasks (id,area,kind,title,target,assignee,active,sort) VALUES (?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM tasks))
+      ON CONFLICT(id) DO UPDATE SET area=excluded.area, kind=excluded.kind, title=excluded.title, target=excluded.target, assignee=excluded.assignee, active=excluded.active`)
+      .bind(id, str(body.area, 40), kind, str(body.title, 300), str(body.target, 1000), str(body.assignee, 40), body.active ? 1 : 0).run();
+    return json({ ok: true });
+  }
+  if (path === 'area') {
+    await db.prepare(`INSERT INTO areas (id,name,sort) VALUES (?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM areas)) ON CONFLICT(id) DO UPDATE SET name=excluded.name`)
+      .bind(str(body.id, 40), str(body.name, 100)).run();
+    return json({ ok: true });
+  }
+  if (path === 'user') {
+    const id = str(body.id, 40), username = str(body.username, 40).toLowerCase(), pw = str(body.password, 100);
+    if (!/^[a-z0-9._-]{3,}$/.test(username)) return err('نام کاربری باید حداقل ۳ حرف انگلیسی یا عدد باشد.');
+    const dup = await db.prepare('SELECT id FROM users WHERE username = ? AND id != ?').bind(username, id).first();
+    if (dup) return err('این نام کاربری قبلاً استفاده شده است.');
+    const role = body.role === 'admin' ? 'admin' : 'employee';
+    const active = body.active ? 1 : 0;
+    if (id === me.id && (role !== 'admin' || !active)) return err('نمی‌توانید نقش مدیر یا فعال‌بودن حساب خودتان را بردارید.');
+    const ex = await db.prepare('SELECT id FROM users WHERE id = ?').bind(id).first();
+    if (!ex) {
+      if (pw.length < 4) return err('رمز حداقل ۴ حرف باشد.');
+      const salt = rid(8);
+      await db.prepare('INSERT INTO users (id,name,username,pass,salt,role,areas,active,created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+        .bind(id, str(body.name, 80), username, await hashPass(pw, salt), salt, role, str(body.areas, 300), active, Date.now()).run();
+    } else {
+      await db.prepare('UPDATE users SET name=?, username=?, role=?, areas=?, active=? WHERE id=?').bind(str(body.name, 80), username, role, str(body.areas, 300), active, id).run();
+      if (pw) { const salt = rid(8); await db.prepare('UPDATE users SET pass=?, salt=? WHERE id=?').bind(await hashPass(pw, salt), salt, id).run(); await db.prepare('DELETE FROM sessions WHERE user_id = ? AND user_id != ?').bind(id, me.id).run(); }
+      if (!active) await db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id).run();
+    }
+    return json({ ok: true });
+  }
+  return err('مسیر نامعتبر', 404);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    if (url.pathname.startsWith('/api/')) {
+      try { return await handleApi(req, env, url.pathname.slice(5)); }
+      catch (e) { return err('خطای سرور: ' + (e && e.message || e), 500); }
+    }
+    return new Response(APP_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+  },
+};

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>برنامه کار تیم</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:100 900;font-display:swap}
+:root{--p:#0f766e;--pl:#ccfbf1;--bg:#f1f5f9;--card:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:Vazirmatn,Tahoma,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--p);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
+header h1{font-size:17px;margin:0;flex:1}
+header .sub{font-size:12px;opacity:.85}
+main{padding:12px;max-width:860px;margin:0 auto;padding-bottom:90px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .i{font-size:20px;line-height:1}
+nav.tabs button.on{color:var(--p);font-weight:700}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{font-size:15px;margin:0 0 10px}
+.muted{color:var(--m);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--b);border-radius:10px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.btn{border:0;border-radius:10px;padding:10px 16px;background:var(--p);color:#fff;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--pl);color:var(--p)}
+.btn.ghost{background:none;color:var(--p);padding:6px 10px}
+.btn.danger{background:#fee2e2;color:var(--bad)}
+.btn.full{width:100%;margin-top:14px}
+.btn:disabled{opacity:.5}
+.task{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--b);cursor:pointer}
+.task:first-of-type{border-top:0}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--b);flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff;margin-top:2px}
+.dot.done{background:var(--ok);border-color:var(--ok)}
+.dot.partial{background:var(--warn);border-color:var(--warn)}
+.dot.problem{background:var(--bad);border-color:var(--bad)}
+.tt{font-weight:600}
+.tg{font-size:13px;color:var(--m);margin-top:2px}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--m);margin-inline-start:4px}
+.chip.done{background:#dcfce7;color:var(--ok)}.chip.partial{background:#fef3c7;color:var(--warn)}.chip.problem{background:#fee2e2;color:var(--bad)}
+.goal{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}
+.goal .muted{color:#ccfbf1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--b);text-align:right}
+th{color:var(--m);font-weight:500}
+.bar{height:6px;background:var(--b);border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ok)}
+.rep{border-top:1px solid var(--b);padding:10px 0}
+.rep:first-of-type{border-top:0}
+.cm{background:#eff6ff;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:10px 4px;border:1px solid var(--b);border-radius:10px;background:#fff;font-size:13px}
+.seg button.on.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg button.on.partial{background:var(--warn);color:#fff;border-color:var(--warn)}
+.seg button.on.problem{background:var(--bad);color:#fff;border-color:var(--bad)}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px;max-height:92vh;overflow:auto;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90%}
+.center{max-width:420px;margin:40px auto}
+.logo{width:64px;height:64px;border-radius:18px;background:var(--p);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+.pill{font-size:12px;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:20px;border:0;color:#fff}
+.sect{font-size:13px;font-weight:700;color:var(--p);margin:14px 0 4px}
+.offline{background:#fef3c7;color:#92400e;font-size:12px;text-align:center;padding:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// ---------- تنظیمات و ابزار ----------
+var BAKED_SERVER = '__SERVER__';
+var STATUS = {done:'انجام شد', partial:'نیمه‌کاره', problem:'مشکل دارم'};
+var KIND = {goal:'هدف هفته', daily:'روزانه', weekly:'هفتگی'};
+var S = {
+  server: localStorage.getItem('server') || '',
+  token: localStorage.getItem('token') || '',
+  data: JSON.parse(localStorage.getItem('cache') || 'null'),
+  outbox: JSON.parse(localStorage.getItem('outbox') || '[]'),
+  tab: null, online: true, filter: {}
+};
+if (!S.server) {
+  if (BAKED_SERVER.indexOf('__') !== 0) S.server = BAKED_SERVER;
+  else if (location.protocol.indexOf('http') === 0 && location.hostname !== 'appassets.androidplatform.net') S.server = location.origin;
+}
+function $(s, r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
+function en(s){return String(s||'').replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
+function today(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function addDays(d,n){var t=new Date(d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
+function weekStart(d){var dow=new Date(d+'T00:00:00Z').getUTCDay();return addDays(d,-((dow+1)%7))}
+function jdate(d,opt){try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',Object.assign({timeZone:'UTC'},opt||{year:'numeric',month:'long',day:'numeric'})).format(new Date(d+'T12:00:00Z'))}catch(e){return d}}
+function jday(d){return jdate(d,{weekday:'long',day:'numeric',month:'long'})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+function save(){localStorage.setItem('cache',JSON.stringify(S.data));localStorage.setItem('outbox',JSON.stringify(S.outbox))}
+
+async function api(path, body){
+  var opt={method: body===undefined?'GET':'POST', headers:{'Content-Type':'application/json'}};
+  if (S.token) opt.headers['Authorization']='Bearer '+S.token;
+  if (body!==undefined) opt.body=JSON.stringify(body);
+  var r;
+  try { r = await fetch(S.server.replace(/\/$/,'')+'/api/'+path, opt); }
+  catch(e){ var er=new Error('اتصال به سرور برقرار نشد. اینترنت را بررسی کنید.'); er.offline=true; throw er; }
+  var j={}; try{ j = await r.json(); }catch(e){}
+  if (r.status===401 && path!=='login'){ logout(true); }
+  if (!r.ok) throw new Error(j.error || ('خطای سرور ('+r.status+')'));
+  return j;
+}
+
+// ---------- همگام‌سازی ----------
+async function sync(quiet){
+  await flush();
+  try{
+    var d = await api('bootstrap');
+    S.data = d; S.online = true; save();
+  }catch(e){ if(e.offline){S.online=false} else if(!quiet) toast(e.message); }
+  render();
+}
+async function flush(){
+  while (S.outbox.length){
+    var it = S.outbox[0];
+    try{ var res = await api(it.path, it.body); S.outbox.shift(); save(); }
+    catch(e){ if (e.offline){ S.online=false; return; } S.outbox.shift(); save(); toast(e.message); }
+  }
+}
+function queue(path, body){ S.outbox.push({path:path, body:body}); save(); }
+
+function logout(expired){
+  if(!expired){ try{ api('logout',{}) }catch(e){} }
+  S.token=''; S.data=null; S.outbox=[]; localStorage.removeItem('token'); localStorage.removeItem('cache'); localStorage.removeItem('outbox');
+  render();
+  if(expired) toast('دوباره وارد شوید');
+}
+
+// ---------- صفحه‌های ورود ----------
+function viewServer(){
+  return '<div class="center card"><div class="logo">✓</div><h2 style="text-align:center">برنامه کار تیم</h2>'+
+  '<p class="muted">آدرس سرور را که مدیر به شما داده وارد کنید.</p>'+
+  '<label>آدرس سرور</label><input id="srv" dir="ltr" placeholder="https://team.example.workers.dev" value="'+esc(S.server)+'">'+
+  '<div id="err" class="err"></div><button class="btn full" onclick="setServer()">ادامه</button></div>';
+}
+async function setServer(){
+  var v=$('#srv').value.trim(); if(!v) return;
+  if(!/^https?:\/\//.test(v)) v='https://'+v;
+  S.server=v.replace(/\/$/,'');
+  try{ var st=await fetchStatus(); localStorage.setItem('server',S.server); S.needsSetup=st.needsSetup; render(); }
+  catch(e){ $('#err').textContent='سرور پیدا نشد: '+e.message; }
+}
+async function fetchStatus(){ return api('status'); }
+function viewLogin(){
+  if (S.needsSetup) return '<div class="center card"><div class="logo">✓</div><h2 style="text-align:center">راه‌اندازی اولیه</h2>'+
+    '<p class="muted">سرور تازه است. حساب مدیر را بسازید. کارها و هدف‌های سه حوزه به‌صورت نمونه اضافه می‌شوند.</p>'+
+    '<label>نام شما</label><input id="nm" value="مدیر">'+
+    '<label>نام کاربری</label><input id="us" dir="ltr" autocapitalize="off">'+
+    '<label>رمز عبور (حداقل ۶ حرف)</label><input id="pw" type="password" dir="ltr">'+
+    '<div id="err" class="err"></div><button class="btn full" onclick="doSetup()">ساخت حساب مدیر</button></div>';
+  return '<div class="center card"><div class="logo">✓</div><h2 style="text-align:center">ورود</h2>'+
+    '<label>نام کاربری</label><input id="us" dir="ltr" autocapitalize="off" autocomplete="username">'+
+    '<label>رمز عبور</label><input id="pw" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()">'+
+    '<div id="err" class="err"></div><button class="btn full" onclick="doLogin()">ورود</button>'+
+    (BAKED_SERVER.indexOf('__')===0?'<button class="btn ghost full" onclick="changeServer()">تغییر آدرس سرور</button>':'')+'</div>';
+}
+function changeServer(){ S.server=''; localStorage.removeItem('server'); render(); }
+async function doLogin(){
+  try{ var r=await api('login',{username:en($('#us').value.trim()),password:en($('#pw').value)}); afterLogin(r); }
+  catch(e){ $('#err').textContent=e.message; }
+}
+async function doSetup(){
+  try{ var r=await api('setup',{name:$('#nm').value.trim(),username:en($('#us').value.trim()),password:en($('#pw').value)}); S.needsSetup=false; afterLogin(r); }
+  catch(e){ $('#err').textContent=e.message; }
+}
+function afterLogin(r){ S.token=r.token; localStorage.setItem('token',r.token); S.tab=null; sync(); }
+
+// ---------- داده‌های کمکی ----------
+function me(){ return S.data.user; }
+function isAdmin(){ return me().role==='admin'; }
+function areaName(id){ var a=(S.data.areas||[]).find(function(x){return x.id===id}); return a?a.name:(id||'—'); }
+function userName(id){ var u=(S.data.users||[]).find(function(x){return x.id===id}); return u?u.name:'—'; }
+function myAreas(){ var u=me(); return (u.areas||'').split(',').filter(Boolean); }
+function tasksFor(u){
+  var ar=(u.areas||'').split(',').filter(Boolean);
+  return S.data.tasks.filter(function(t){ return t.active && (t.assignee ? t.assignee===u.id : ar.indexOf(t.area)>=0); });
+}
+function reportFor(uidv, taskId, kind){
+  var d=today(), ws=weekStart(d);
+  var list=S.data.reports.filter(function(r){ return r.user_id===uidv && r.task_id===taskId && (kind==='daily'? r.date===d : r.date>=ws); });
+  // گزارش‌های صف‌شده‌ی آفلاین
+  S.outbox.forEach(function(o){ var b=o.body; if(o.path==='report' && b.user_id===uidv && b.task_id===taskId && (kind==='daily'? b.date===d : b.date>=ws)) list.push(b); });
+  list.sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0)});
+  return list[0];
+}
+
+// ---------- پنل کارمند: امروز ----------
+function viewToday(){
+  var u=me(), d=today(), ts=tasksFor(u);
+  var goals=ts.filter(function(t){return t.kind==='goal'}), daily=ts.filter(function(t){return t.kind==='daily'}), weekly=ts.filter(function(t){return t.kind==='weekly'});
+  var doneD=daily.filter(function(t){var r=reportFor(u.id,t.id,'daily');return r&&r.status==='done'}).length;
+  var h='<div class="card goal"><div class="row"><div class="grow"><div style="font-size:13px;opacity:.9">'+jday(d)+'</div><div style="font-size:20px;font-weight:700;margin-top:2px">سلام '+esc(u.name)+'</div></div>'+
+    '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+fa(doneD)+'/'+fa(daily.length)+'</div><div style="font-size:12px;opacity:.9">کار امروز</div></div></div>';
+  goals.forEach(function(g){ var r=reportFor(u.id,g.id,'goal'); h+='<div style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer" onclick="openReport(\''+g.id+'\')"><div style="font-size:12px;opacity:.85">🎯 هدف این هفته · '+esc(areaName(g.area))+'</div><div style="font-weight:700">'+esc(g.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(g.target)+'</div>'+(r?'<div style="font-size:12px;margin-top:4px">آخرین گزارش: '+esc(STATUS[r.status])+(r.value?' · عدد: '+fa(r.value):'')+'</div>':'')+'</div>'; });
+  h+='</div>';
+  h+=taskCard('کارهای روزانه', daily, 'daily');
+  h+=taskCard('کارهای این هفته (تا پنج‌شنبه)', weekly, 'weekly');
+  h+='<button class="btn sec full" onclick="openReport(null)">+ گزارش کار دیگر</button>';
+  if(!ts.length) h='<div class="card muted">هنوز کاری برای حوزه شما تعریف نشده. با مدیر هماهنگ کنید.</div>'+h;
+  return h;
+}
+function taskCard(title, list, kind){
+  if(!list.length) return '';
+  var u=me(), h='<div class="card"><h2>'+title+'</h2>', lastArea=null, multi=myAreas().length>1;
+  list.forEach(function(t){
+    if(multi && t.area!==lastArea){ h+='<div class="sect">'+esc(areaName(t.area))+'</div>'; lastArea=t.area; }
+    var r=reportFor(u.id,t.id,kind), st=r?r.status:'';
+    h+='<div class="task" onclick="openReport(\''+t.id+'\')"><div class="dot '+st+'">'+(st==='done'?'✓':st==='partial'?'½':st==='problem'?'!':'')+'</div><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+'</div>'+
+      (r?'<div class="tg"><span class="chip '+st+'">'+STATUS[st]+'</span>'+(r.value?'<span class="chip">عدد: '+fa(r.value)+'</span>':'')+(r.admin_comment?'<span class="chip">💬 نظر مدیر</span>':'')+'</div>':'')+'</div></div>';
+  });
+  return h+'</div>';
+}
+function openReport(taskId){
+  var t=taskId?S.data.tasks.find(function(x){return x.id===taskId}):null, u=me();
+  var r=t?reportFor(u.id,t.id,t.kind==='daily'?'daily':'weekly'):null;
+  var st=r?r.status:'done';
+  var h='<div class="sheet"><div class="row"><h2 class="grow" style="margin:0">'+(t?esc(t.title):'گزارش کار دیگر')+'</h2><button class="btn ghost" onclick="closeModal()">بستن</button></div>';
+  if(t) h+='<div class="muted" style="margin-top:6px">'+KIND[t.kind]+' · '+esc(areaName(t.area))+'<br>🎯 '+esc(t.target)+'</div>';
+  if(r&&r.admin_comment) h+='<div class="cm">💬 نظر مدیر: '+esc(r.admin_comment)+'</div>';
+  if(!t){ h+='<label>عنوان کار</label><input id="rtitle" placeholder="مثلاً بازدید از نمایشگاه">';
+    var ar=myAreas(); h+='<label>حوزه</label><select id="rarea">'+S.data.areas.map(function(a){return '<option value="'+a.id+'"'+(ar[0]===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>'; }
+  h+='<label>وضعیت</label><div class="seg" id="rst">'+['done','partial','problem'].map(function(k){return '<button class="'+k+(k===st?' on':'')+'" data-k="'+k+'" onclick="pickSt(this)">'+STATUS[k]+'</button>'}).join('')+'</div>';
+  h+='<label>نتیجه (عدد) — مثلاً تعداد تماس، فروش، استوری</label><input id="rval" inputmode="numeric" value="'+esc(r&&r.value?r.value:'')+'">';
+  h+='<label>توضیح و بازخورد (اگر مشکل دارید بنویسید چه کمکی لازم است)</label><textarea id="rnote">'+esc(r?r.note:'')+'</textarea>';
+  h+='<button class="btn full" onclick="sendReport('+(t?'\''+t.id+'\'':'null')+','+(r&&r.id&&r.date===today()?'\''+r.id+'\'':'null')+')">ثبت گزارش</button></div>';
+  showModal(h);
+}
+function pickSt(b){ b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); }
+function sendReport(taskId, existingId){
+  var t=taskId?S.data.tasks.find(function(x){return x.id===taskId}):null;
+  var title=t?t.title:($('#rtitle').value.trim());
+  if(!title){ toast('عنوان کار را بنویسید'); return; }
+  var b={ id: existingId||uid(), user_id: me().id, task_id: taskId||'', task_title: title, area: t?t.area:$('#rarea').value,
+    date: today(), status: $('#rst .on').dataset.k, value: en($('#rval').value.trim()), note: $('#rnote').value.trim(), updated_at: Date.now() };
+  // به‌روزرسانی فوری در حافظه
+  var i=S.data.reports.findIndex(function(x){return x.id===b.id});
+  if(i>=0) b.admin_comment=S.data.reports[i].admin_comment, S.data.reports[i]=b; else S.data.reports.unshift(b);
+  queue('report', b); save(); closeModal(); render(); toast('گزارش ثبت شد');
+  sync(true);
+}
+
+// ---------- گزارش‌ها (هر دو نقش) ----------
+function viewReports(){
+  var f=S.filter, admin=isAdmin();
+  var from=f.from||addDays(today(),-6), to=f.to||today();
+  var list=S.data.reports.filter(function(r){
+    return r.date>=from && r.date<=to && (!f.user||r.user_id===f.user) && (!f.area||r.area===f.area) && (!f.status||r.status===f.status) && (admin||r.user_id===me().id);
+  });
+  var h='<div class="card"><div class="row">';
+  h+='<div class="grow"><label>از</label><select onchange="S.filter.from=this.value;render()">'+dateOpts(from)+'</select></div>';
+  h+='<div class="grow"><label>تا</label><select onchange="S.filter.to=this.value;render()">'+dateOpts(to)+'</select></div></div><div class="row">';
+  if(admin) h+='<div class="grow"><label>کارمند</label><select onchange="S.filter.user=this.value;render()"><option value="">همه</option>'+S.data.users.map(function(u){return '<option value="'+u.id+'"'+(f.user===u.id?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select></div>';
+  h+='<div class="grow"><label>حوزه</label><select onchange="S.filter.area=this.value;render()"><option value="">همه</option>'+S.data.areas.map(function(a){return '<option value="'+a.id+'"'+(f.area===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></div>';
+  h+='<div class="grow"><label>وضعیت</label><select onchange="S.filter.status=this.value;render()"><option value="">همه</option>'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+(f.status===k?' selected':'')+'>'+STATUS[k]+'</option>'}).join('')+'</select></div>';
+  h+='</div>'+(admin?'<button class="btn sec full" onclick="exportCsv()">دانلود اکسل (CSV) همین گزارش‌ها</button>':'')+'</div>';
+  h+='<div class="card"><h2>'+fa(list.length)+' گزارش</h2>';
+  if(!list.length) h+='<div class="muted">گزارشی در این بازه نیست.</div>';
+  list.forEach(function(r){ h+=repItem(r, admin); });
+  return h+'</div>';
+}
+function dateOpts(sel){ var h='', d=today(); for(var i=0;i<45;i++){ var x=addDays(d,-i); h+='<option value="'+x+'"'+(x===sel?' selected':'')+'>'+jday(x)+'</option>'; } return h; }
+function repItem(r, admin){
+  return '<div class="rep"><div class="row"><div class="grow"><b>'+esc(r.task_title)+'</b> <span class="chip '+r.status+'">'+STATUS[r.status]+'</span>'+(r.value?'<span class="chip">عدد: '+fa(r.value)+'</span>':'')+'</div></div>'+
+    '<div class="muted">'+(admin?esc(userName(r.user_id))+' · ':'')+esc(areaName(r.area))+' · '+jday(r.date)+'</div>'+
+    (r.note?'<div style="margin-top:4px;font-size:14px">'+esc(r.note)+'</div>':'')+
+    (r.admin_comment?'<div class="cm">💬 مدیر: '+esc(r.admin_comment)+'</div>':'')+
+    (admin?'<button class="btn ghost" onclick="openComment(\''+r.id+'\')">'+(r.admin_comment?'ویرایش نظر':'نوشتن نظر / بازخورد')+'</button>':'')+'</div>';
+}
+function openComment(id){
+  var r=S.data.reports.find(function(x){return x.id===id});
+  showModal('<div class="sheet"><h2>نظر مدیر</h2><div class="muted">'+esc(userName(r.user_id))+' · '+esc(r.task_title)+'</div><textarea id="cmt" style="margin-top:10px">'+esc(r.admin_comment||'')+'</textarea><div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveComment(\''+id+'\')">ثبت</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
+}
+async function saveComment(id){
+  var c=$('#cmt').value.trim();
+  try{ await api('comment',{id:id,comment:c}); var r=S.data.reports.find(function(x){return x.id===id}); r.admin_comment=c; save(); closeModal(); render(); toast('ثبت شد'); }
+  catch(e){ toast(e.message); }
+}
+function exportCsv(){
+  var f=S.filter, from=f.from||addDays(today(),-6), to=f.to||today();
+  var rows=[['تاریخ','نام','حوزه','کار','وضعیت','نتیجه (عدد)','توضیح','نظر مدیر']];
+  S.data.reports.filter(function(r){return r.date>=from&&r.date<=to&&(!f.user||r.user_id===f.user)&&(!f.area||r.area===f.area)&&(!f.status||r.status===f.status)})
+    .forEach(function(r){ rows.push([jdate(r.date,{year:'numeric',month:'2-digit',day:'2-digit'}),userName(r.user_id),areaName(r.area),r.task_title,STATUS[r.status],r.value||'',r.note||'',r.admin_comment||'']); });
+  var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  if(window.AndroidBridge){ AndroidBridge.shareFile('gozaresh-'+to+'.csv', btoa(unescape(encodeURIComponent(csv)))); return; }
+  var a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='gozaresh-'+to+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- پنل مدیر: داشبورد ----------
+function viewDash(){
+  var d=today(), ws=weekStart(d), emps=S.data.users.filter(function(u){return u.role!=='admin'&&u.active});
+  var wr=S.data.reports.filter(function(r){return r.date>=ws});
+  var tr=S.data.reports.filter(function(r){return r.date===d});
+  var h='<div class="card"><h2>امروز، '+jday(d)+'</h2><div class="stats">'+
+    stat(tr.length,'گزارش امروز')+stat(emps.filter(function(u){return !tr.some(function(r){return r.user_id===u.id})}).length,'بدون گزارش امروز')+
+    stat(wr.filter(function(r){return r.status==='done'}).length,'انجام‌شده این هفته')+stat(wr.filter(function(r){return r.status==='problem'}).length,'مشکل این هفته')+'</div></div>';
+  h+='<div class="card"><h2>عملکرد کارمندان (هفته از شنبه '+jdate(ws,{day:'numeric',month:'long'})+')</h2>';
+  if(!emps.length) h+='<div class="muted">هنوز کارمندی اضافه نکرده‌اید. از تب «تیم» کارمند بسازید.</div>';
+  else { h+='<table><tr><th>نام</th><th>امروز</th><th>روزانه امروز</th><th>هفته</th><th>مشکل</th></tr>';
+    emps.forEach(function(u){
+      var ts=tasksFor(u), daily=ts.filter(function(t){return t.kind==='daily'});
+      var dd=daily.filter(function(t){return tr.some(function(r){return r.user_id===u.id&&r.task_id===t.id&&r.status==='done'})}).length;
+      var uw=wr.filter(function(r){return r.user_id===u.id}), pct=daily.length?Math.round(dd*100/daily.length):0;
+      h+='<tr onclick="S.filter={user:\''+u.id+'\'};go(\'reports\')" style="cursor:pointer"><td><b>'+esc(u.name)+'</b><div class="muted">'+(u.areas||'').split(',').filter(Boolean).map(areaName).join('، ')+'</div></td><td>'+fa(tr.filter(function(r){return r.user_id===u.id}).length)+'</td><td>'+fa(dd)+'/'+fa(daily.length)+'<div class="bar"><i style="width:'+pct+'%"></i></div></td><td>'+fa(uw.filter(function(r){return r.status==='done'}).length)+' از '+fa(uw.length)+'</td><td style="color:var(--bad)">'+fa(uw.filter(function(r){return r.status==='problem'}).length)+'</td></tr>';
+    }); h+='</table>'; }
+  h+='</div>';
+  // اهداف هفته
+  var goals=S.data.tasks.filter(function(t){return t.active&&t.kind==='goal'});
+  if(goals.length){ h+='<div class="card"><h2>🎯 هدف‌های این هفته</h2>'; goals.forEach(function(g){
+    var rs=wr.filter(function(r){return r.task_id===g.id}).sort(function(a,b){return b.updated_at-a.updated_at});
+    h+='<div class="rep"><b>'+esc(g.title)+'</b><div class="muted">'+esc(areaName(g.area))+' · '+esc(g.target)+'</div>'+(rs.length?rs.slice(0,3).map(function(r){return '<div style="font-size:13px">'+esc(userName(r.user_id))+': <span class="chip '+r.status+'">'+STATUS[r.status]+'</span>'+(r.value?' عدد '+fa(r.value):'')+' '+esc(r.note||'')+'</div>'}).join(''):'<div class="muted">هنوز گزارشی نیامده</div>')+'</div>'; }); h+='</div>'; }
+  var probs=wr.filter(function(r){return r.status==='problem'});
+  if(probs.length){ h+='<div class="card"><h2 style="color:var(--bad)">⚠️ کارهای مشکل‌دار این هفته</h2>'; probs.forEach(function(r){h+=repItem(r,true)}); h+='</div>'; }
+  h+='<div class="card"><h2>آخرین گزارش‌ها</h2>'; tr.slice(0,15).forEach(function(r){h+=repItem(r,true)}); if(!tr.length) h+='<div class="muted">امروز هنوز گزارشی نیامده.</div>'; h+='</div>';
+  return h;
+}
+function stat(n,l){return '<div class="stat"><b>'+fa(n)+'</b><span class="muted">'+l+'</span></div>'}
+
+// ---------- پنل مدیر: کارها ----------
+function viewTasks(){
+  var h='<button class="btn full" style="margin:0 0 12px" onclick="editTask(null)">+ کار یا هدف جدید</button>';
+  S.data.areas.forEach(function(a){
+    var ts=S.data.tasks.filter(function(t){return t.area===a.id});
+    h+='<div class="card"><h2>'+esc(a.name)+'</h2>';
+    ['goal','daily','weekly'].forEach(function(k){ var l=ts.filter(function(t){return t.kind===k}); if(!l.length) return;
+      h+='<div class="sect">'+KIND[k]+'</div>';
+      l.forEach(function(t){ h+='<div class="task" onclick="editTask(\''+t.id+'\')" style="'+(t.active?'':'opacity:.45')+'"><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+(t.assignee?' · فقط برای '+esc(userName(t.assignee)):'')+(t.active?'':' · غیرفعال')+'</div></div></div>'; });
+    });
+    if(!ts.length) h+='<div class="muted">کاری تعریف نشده</div>';
+    h+='</div>';
+  });
+  h+='<div class="card"><h2>حوزه‌ها</h2>'+S.data.areas.map(function(a){return '<div class="row" style="margin-bottom:6px"><input value="'+esc(a.name)+'" id="ar_'+a.id+'" class="grow" style="width:auto"><button class="btn sec" onclick="saveArea(\''+a.id+'\')">ذخیره</button></div>'}).join('')+
+    '<div class="row"><input id="ar_new" placeholder="حوزه جدید" class="grow" style="width:auto"><button class="btn" onclick="saveArea(null)">افزودن</button></div></div>';
+  return h;
+}
+function editTask(id){
+  var t=id?S.data.tasks.find(function(x){return x.id===id}):{kind:'daily',area:(S.data.areas[0]||{}).id,active:1,title:'',target:'',assignee:''};
+  var emps=S.data.users.filter(function(u){return u.role!=='admin'});
+  showModal('<div class="sheet"><h2>'+(id?'ویرایش کار':'کار جدید')+'</h2>'+
+    '<label>حوزه</label><select id="tarea">'+S.data.areas.map(function(a){return '<option value="'+a.id+'"'+(a.id===t.area?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>'+
+    '<label>نوع</label><select id="tkind">'+Object.keys(KIND).map(function(k){return '<option value="'+k+'"'+(k===t.kind?' selected':'')+'>'+KIND[k]+'</option>'}).join('')+'</select>'+
+    '<label>کار</label><input id="ttitle" value="'+esc(t.title)+'">'+
+    '<label>هدف / عدد مورد انتظار</label><textarea id="ttarget">'+esc(t.target)+'</textarea>'+
+    '<label>برای چه کسی؟</label><select id="tassg"><option value="">همه کارمندان این حوزه</option>'+emps.map(function(u){return '<option value="'+u.id+'"'+(u.id===t.assignee?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select>'+
+    '<label><input type="checkbox" id="tact" style="width:auto" '+(t.active?'checked':'')+'> فعال</label>'+
+    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveTask('+(id?'\''+id+'\'':'null')+')">ذخیره</button>'+(id?'<button class="btn danger" onclick="delTask(\''+id+'\')">حذف</button>':'')+'<button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
+}
+async function saveTask(id){
+  var b={id:id||uid(),area:$('#tarea').value,kind:$('#tkind').value,title:$('#ttitle').value.trim(),target:$('#ttarget').value.trim(),assignee:$('#tassg').value,active:$('#tact').checked?1:0};
+  if(!b.title) return toast('عنوان کار را بنویسید');
+  try{ await api('task',b); closeModal(); await sync(true); toast('ذخیره شد'); }catch(e){ toast(e.message); }
+}
+async function delTask(id){
+  if(!confirm('این کار حذف شود؟ گزارش‌های قبلی آن می‌مانند.')) return;
+  try{ await api('task',{id:id,delete:true}); closeModal(); await sync(true); }catch(e){ toast(e.message); }
+}
+async function saveArea(id){
+  var name=$(id?'#ar_'+id:'#ar_new').value.trim(); if(!name) return;
+  try{ await api('area',{id:id||uid(),name:name}); await sync(true); toast('ذخیره شد'); }catch(e){ toast(e.message); }
+}
+
+// ---------- پنل مدیر: تیم ----------
+function viewTeam(){
+  var h='<button class="btn full" style="margin:0 0 12px" onclick="editUser(null)">+ کارمند جدید</button><div class="card"><h2>اعضای تیم</h2>';
+  S.data.users.forEach(function(u){
+    h+='<div class="task" onclick="editUser(\''+u.id+'\')" style="'+(u.active?'':'opacity:.45')+'"><div class="dot" style="background:var(--pl);border-color:var(--pl);color:var(--p)">'+esc(u.name.charAt(0))+'</div><div class="grow"><div class="tt">'+esc(u.name)+(u.role==='admin'?' <span class="chip">مدیر</span>':'')+(u.active?'':' <span class="chip">غیرفعال</span>')+'</div><div class="tg" dir="ltr" style="text-align:right">'+esc(u.username)+'</div><div class="tg">'+(u.areas||'').split(',').filter(Boolean).map(areaName).join('، ')+'</div></div></div>';
+  });
+  h+='</div><div class="card"><h2>نصب برای کارمندان</h2><div class="muted">فایل APK را برای کارمندان بفرستید. در اولین اجرا این آدرس را وارد کنند (اگر از قبل در اپ نیست):</div><div dir="ltr" style="margin-top:8px;font-weight:700;word-break:break-all;user-select:all">'+esc(S.server)+'</div><div class="muted" style="margin-top:6px">روی آیفون یا کامپیوتر هم همین آدرس را در مرورگر باز کنید.</div></div>';
+  return h;
+}
+function editUser(id){
+  var u=id?S.data.users.find(function(x){return x.id===id}):{name:'',username:'',role:'employee',areas:'',active:1};
+  var ar=(u.areas||'').split(',');
+  showModal('<div class="sheet"><h2>'+(id?'ویرایش':'کارمند جدید')+'</h2>'+
+    '<label>نام</label><input id="unm" value="'+esc(u.name)+'">'+
+    '<label>نام کاربری (انگلیسی)</label><input id="uus" dir="ltr" autocapitalize="off" value="'+esc(u.username)+'">'+
+    '<label>'+(id?'رمز جدید (خالی بگذارید تا عوض نشود)':'رمز عبور')+'</label><input id="upw" dir="ltr">'+
+    '<label>نقش</label><select id="url"><option value="employee"'+(u.role!=='admin'?' selected':'')+'>کارمند</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>مدیر</option></select>'+
+    '<label>حوزه‌های کاری</label>'+S.data.areas.map(function(a){return '<label style="color:var(--t);margin:6px 0"><input type="checkbox" class="uar" value="'+a.id+'" style="width:auto" '+(ar.indexOf(a.id)>=0?'checked':'')+'> '+esc(a.name)+'</label>'}).join('')+
+    '<label><input type="checkbox" id="uact" style="width:auto" '+(u.active?'checked':'')+'> فعال (کارمند غیرفعال نمی‌تواند وارد شود)</label>'+
+    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveUser('+(id?'\''+id+'\'':'null')+')">ذخیره</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
+}
+async function saveUser(id){
+  var b={id:id||uid(),name:$('#unm').value.trim(),username:en($('#uus').value.trim()),password:en($('#upw').value),role:$('#url').value,
+    areas:Array.prototype.map.call(document.querySelectorAll('.uar:checked'),function(x){return x.value}).join(','),active:$('#uact').checked?1:0,isNew:!id};
+  if(!b.name||!b.username) return toast('نام و نام کاربری لازم است');
+  if(!id && b.password.length<4) return toast('رمز حداقل ۴ حرف باشد');
+  try{ await api('user',b); closeModal(); await sync(true); toast('ذخیره شد'); }catch(e){ toast(e.message); }
+}
+
+// ---------- حساب من ----------
+function viewMe(){
+  var u=me();
+  return '<div class="card"><h2>'+esc(u.name)+'</h2><div class="muted" dir="ltr" style="text-align:right">'+esc(u.username)+'</div><div class="muted">'+(u.role==='admin'?'مدیر':'کارمند')+' · '+myAreas().map(areaName).join('، ')+'</div></div>'+
+    '<div class="card"><h2>تغییر رمز</h2><label>رمز فعلی</label><input id="op" type="password" dir="ltr"><label>رمز جدید</label><input id="np" type="password" dir="ltr"><button class="btn full" onclick="chPass()">تغییر رمز</button></div>'+
+    '<div class="card"><div class="muted">سرور: <span dir="ltr">'+esc(S.server)+'</span></div><button class="btn danger full" onclick="logout()">خروج از حساب</button></div>';
+}
+async function chPass(){
+  try{ await api('password',{old:en($('#op').value),new:en($('#np').value)}); toast('رمز تغییر کرد'); $('#op').value=$('#np').value=''; }catch(e){ toast(e.message); }
+}
+
+// ---------- مودال و رندر ----------
+function showModal(h){ closeModal(); var m=document.createElement('div'); m.className='modal'; m.id='modal'; m.innerHTML=h; m.onclick=function(e){ if(e.target===m) closeModal(); }; document.body.appendChild(m); }
+function closeModal(){ var m=$('#modal'); if(m) m.remove(); }
+function go(t){ S.tab=t; render(); window.scrollTo(0,0); }
+var TABS_ADMIN=[['dash','📊','داشبورد'],['reports','📝','گزارش‌ها'],['tasks','📋','کارها'],['team','👥','تیم'],['me','⚙️','حساب']];
+var TABS_EMP=[['today','✅','امروز'],['reports','📝','گزارش‌های من'],['me','⚙️','حساب']];
+var VIEWS={dash:viewDash,reports:viewReports,tasks:viewTasks,team:viewTeam,me:viewMe,today:viewToday};
+
+async function render(){
+  var app=$('#app');
+  if(!S.server){ app.innerHTML=viewServer(); return; }
+  if(!S.token){
+    if(S.needsSetup===undefined){ try{ S.needsSetup=(await fetchStatus()).needsSetup }catch(e){ S.needsSetup=false } }
+    app.innerHTML=viewLogin(); return;
+  }
+  if(!S.data){ app.innerHTML='<div class="center muted" style="text-align:center">در حال بارگذاری…</div>'; return; }
+  var tabs=isAdmin()?TABS_ADMIN:TABS_EMP;
+  if(!S.tab||!tabs.some(function(t){return t[0]===S.tab})) S.tab=tabs[0][0];
+  var title=tabs.find(function(t){return t[0]===S.tab})[2];
+  app.innerHTML=(S.online?'':'<div class="offline">آفلاین هستید؛ گزارش‌ها ذخیره و بعداً ارسال می‌شوند'+(S.outbox.length?' ('+fa(S.outbox.length)+' در صف)':'')+'</div>')+
+    '<header><div style="flex:1"><h1>'+title+'</h1><div class="sub">'+esc(me().name)+'</div></div><button class="pill" onclick="sync()">↻ به‌روزرسانی</button></header>'+
+    '<main>'+VIEWS[S.tab]()+'</main><nav class="tabs">'+tabs.map(function(t){return '<button class="'+(t[0]===S.tab?'on':'')+'" onclick="go(\''+t[0]+'\')"><span class="i">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</nav>';
+}
+window.onBack=function(){ if($('#modal')){closeModal();return true} if(S.data&&S.tab){var t=(isAdmin()?TABS_ADMIN:TABS_EMP)[0][0]; if(S.tab!==t){go(t);return true}} return false; };
+render();
+if(S.token) sync(true);
+setInterval(function(){ if(S.token && !$('#modal')) sync(true); }, 120000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden && S.token) sync(true); });
+</script>
+</body>
+</html>
