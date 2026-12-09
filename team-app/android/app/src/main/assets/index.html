@@ -283,9 +283,10 @@ function sendReport(taskId, existingId, existingDate){
   var title=t?t.title:($('#rtitle').value.trim());
   if(!title){ toast('عنوان کار را بنویسید'); return; }
   var ex = existingId && S.data.reports.find(function(x){return x.id===existingId});
-  if (existingDate!==today() || (ex && ex.date!==today())) existingId=null; // گزارش دیروز بازنویسی نشود
+  var day=today();
+  if (existingDate!==day || (ex && ex.date!==day)) existingId=null; // گزارش دیروز بازنویسی نشود
   var b={ id: existingId||uid(), user_id: me().id, task_id: taskId||'', task_title: title, area: t?t.area:$('#rarea').value,
-    date: today(), status: $('#rst .on').dataset.k, value: en($('#rval').value.trim()), note: $('#rnote').value.trim(), updated_at: Date.now() };
+    date: day, status: $('#rst .on').dataset.k, value: en($('#rval').value.trim()), note: $('#rnote').value.trim(), updated_at: Date.now() };
   // به‌روزرسانی فوری در حافظه
   var i=S.data.reports.findIndex(function(x){return x.id===b.id});
   if(i>=0) b.admin_comment=S.data.reports[i].admin_comment, S.data.reports[i]=b; else S.data.reports.unshift(b);
