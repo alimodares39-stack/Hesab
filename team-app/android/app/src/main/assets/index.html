@@ -100,7 +100,7 @@ if (!S.server) {
 (function(){
   var old=localStorage.getItem('token');
   if(old!==null) localStorage.removeItem('token'); // توکن قدیمی معلوم نیست مال کدام سرور است؛ کنار گذاشته می‌شود و یک بار دوباره وارد می‌شوید
-  var ses=readJSON('session', null, function(v){ return v && typeof v.server==='string' && typeof v.token==='string' && v.token.length>0; });
+  var ses=readJSON('session', null, function(v){ return v && typeof v.server==='string' && typeof v.token==='string' && v.token.length>0 && v.v===2; }); // رکوردهای بدون نسخه (شاید با سرور اشتباه جفت شده‌اند) پذیرفته نمی‌شوند
   if(ses && ses.server===S.server) S.token=ses.token;
 })();
 if (S.data && S.data._k!==sess()) S.data=null; // کش متعلق به نشست دیگری است
@@ -252,7 +252,7 @@ async function doSetup(){
   }
   finally{ settingUp=false; }
 }
-function afterLogin(r){ S.token=r.token; S.owner=null; S.data=null; localStorage.setItem('session',JSON.stringify({server:S.server,token:r.token})); localStorage.removeItem('cache'); S.tab=null; render(); sync(); }
+function afterLogin(r){ S.token=r.token; S.owner=null; S.data=null; localStorage.setItem('session',JSON.stringify({v:2,server:S.server,token:r.token})); localStorage.removeItem('cache'); S.tab=null; render(); sync(); }
 
 // ---------- داده‌های کمکی ----------
 function me(){ return S.data.user; }
