@@ -102,6 +102,8 @@ function jdate(d,opt){try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',Ob
 function jday(d){return jdate(d,{weekday:'long',day:'numeric',month:'long'})}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+// شناسه امن برای قرار دادن در onclick (هر چیز دیگری حذف می‌شود)
+function sid(v){ v=String(v==null?'':v); return /^[A-Za-z0-9_-]{1,40}$/.test(v)?v:''; }
 function save(){localStorage.setItem('cache',JSON.stringify(S.data));localStorage.setItem('outbox',JSON.stringify(S.outbox))}
 
 async function api(path, body){
@@ -118,13 +120,16 @@ async function api(path, body){
 }
 
 // ---------- همگام‌سازی ----------
+function mine(o){ return o.server===S.server && S.data && o.body && o.body.user_id===S.data.user.id; }
+function pending(){ return S.outbox.filter(mine).length; }
 async function sync(quiet){
-  await flush();
+  if(S.data) await flush();
   var tok=S.token;
   try{
     var d = await api('bootstrap');
     if(tok!==S.token) return;
     S.data = d; S.online = true; save();
+    if(pending()){ await flush(); d = await api('bootstrap'); if(tok!==S.token) return; S.data = d; save(); }
   }catch(e){ if(e.offline){S.online=false} else if(!quiet) toast(e.message); }
   render();
 }
@@ -132,24 +137,27 @@ var flushing=null;
 function flush(){
   if(!flushing) flushing=(async function(){
     try{
-      while (S.outbox.length){
-        var it = S.outbox[0];
-        try{ await api(it.path, it.body); S.outbox.shift(); save(); }
+      while (true){
+        var idx = S.outbox.findIndex(mine); if (idx<0) break;
+        var it = S.outbox[idx];
+        try{ await api(it.path, it.body); S.outbox.splice(S.outbox.indexOf(it),1); save(); }
         catch(e){
           // خطای شبکه یا خطای موقت سرور: گزارش در صف می‌ماند
           if (e.offline || !e.status || e.status>=500 || e.status===401 || e.status===429){ if(e.offline) S.online=false; return; }
-          S.outbox.shift(); save(); toast(e.message);
+          S.outbox.splice(S.outbox.indexOf(it),1); save(); toast(e.message);
         }
       }
     } catch(e){}
   })().then(function(){ flushing=null; });
   return flushing;
 }
-function queue(path, body){ S.outbox.push({path:path, body:body}); save(); }
+function queue(path, body){ S.outbox.push({path:path, body:body, server:S.server}); save(); }
 
 function logout(expired){
   if(!expired){ try{ api('logout',{}) }catch(e){} }
-  S.token=''; S.data=null; S.outbox=[]; localStorage.removeItem('token'); localStorage.removeItem('cache'); localStorage.removeItem('outbox');
+  if(!expired && pending() && !confirm('هنوز '+fa(pending())+' گزارش به سرور نرسیده. با ورود دوباره همین حساب ارسال می‌شوند. خارج می‌شوید؟')) return;
+  // صف گزارش‌ها نگه داشته می‌شود و فقط با ورود دوباره همان کاربر روی همان سرور ارسال می‌شود
+  S.token=''; S.data=null; localStorage.removeItem('token'); localStorage.removeItem('cache'); save();
   render();
   if(expired) toast('دوباره وارد شوید');
 }
@@ -208,7 +216,7 @@ function reportFor(uidv, taskId, kind){
   var d=today(), ws=weekStart(d);
   var list=S.data.reports.filter(function(r){ return r.user_id===uidv && r.task_id===taskId && (kind==='daily'? r.date===d : r.date>=ws); });
   // گزارش‌های صف‌شده‌ی آفلاین
-  S.outbox.forEach(function(o){ var b=o.body; if(o.path==='report' && b.user_id===uidv && b.task_id===taskId && (kind==='daily'? b.date===d : b.date>=ws)) list.push(b); });
+  S.outbox.forEach(function(o){ var b=o.body; if(mine(o) && o.path==='report' && b.user_id===uidv && b.task_id===taskId && (kind==='daily'? b.date===d : b.date>=ws)) list.push(b); });
   list.sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0)});
   return list[0];
 }
@@ -220,7 +228,7 @@ function viewToday(){
   var doneD=daily.filter(function(t){var r=reportFor(u.id,t.id,'daily');return r&&r.status==='done'}).length;
   var h='<div class="card goal"><div class="row"><div class="grow"><div style="font-size:13px;opacity:.9">'+jday(d)+'</div><div style="font-size:20px;font-weight:700;margin-top:2px">سلام '+esc(u.name)+'</div></div>'+
     '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+fa(doneD)+'/'+fa(daily.length)+'</div><div style="font-size:12px;opacity:.9">کار امروز</div></div></div>';
-  goals.forEach(function(g){ var r=reportFor(u.id,g.id,'goal'); h+='<div style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer" onclick="openReport(\''+g.id+'\')"><div style="font-size:12px;opacity:.85">🎯 هدف این هفته · '+esc(areaName(g.area))+'</div><div style="font-weight:700">'+esc(g.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(g.target)+'</div>'+(r?'<div style="font-size:12px;margin-top:4px">آخرین گزارش: '+esc(STATUS[r.status]||r.status)+(r.value?' · عدد: '+esc(fa(r.value)):'')+'</div>':'')+'</div>'; });
+  goals.forEach(function(g){ var r=reportFor(u.id,g.id,'goal'); h+='<div style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer" onclick="openReport(\''+sid(g.id)+'\')"><div style="font-size:12px;opacity:.85">🎯 هدف این هفته · '+esc(areaName(g.area))+'</div><div style="font-weight:700">'+esc(g.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(g.target)+'</div>'+(r?'<div style="font-size:12px;margin-top:4px">آخرین گزارش: '+esc(STATUS[r.status]||r.status)+(r.value?' · عدد: '+esc(fa(r.value)):'')+'</div>':'')+'</div>'; });
   h+='</div>';
   h+=taskCard('کارهای روزانه', daily, 'daily');
   h+=taskCard('کارهای این هفته (تا پنج‌شنبه)', weekly, 'weekly');
@@ -234,7 +242,7 @@ function taskCard(title, list, kind){
   list.forEach(function(t){
     if(multi && t.area!==lastArea){ h+='<div class="sect">'+esc(areaName(t.area))+'</div>'; lastArea=t.area; }
     var r=reportFor(u.id,t.id,kind), st=r?r.status:'';
-    h+='<div class="task" onclick="openReport(\''+t.id+'\')"><div class="dot '+esc(st)+'">'+(st==='done'?'✓':st==='partial'?'½':st==='problem'?'!':'')+'</div><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+'</div>'+
+    h+='<div class="task" onclick="openReport(\''+sid(t.id)+'\')"><div class="dot '+esc(st)+'">'+(st==='done'?'✓':st==='partial'?'½':st==='problem'?'!':'')+'</div><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+'</div>'+
       (r?'<div class="tg"><span class="chip '+esc(st)+'">'+esc(STATUS[st]||st)+'</span>'+(r.value?'<span class="chip">عدد: '+esc(fa(r.value))+'</span>':'')+(r.admin_comment?'<span class="chip">💬 نظر مدیر</span>':'')+'</div>':'')+'</div></div>';
   });
   return h+'</div>';
@@ -251,7 +259,7 @@ function openReport(taskId){
   h+='<label>وضعیت</label><div class="seg" id="rst">'+['done','partial','problem'].map(function(k){return '<button class="'+k+(k===st?' on':'')+'" data-k="'+k+'" onclick="pickSt(this)">'+STATUS[k]+'</button>'}).join('')+'</div>';
   h+='<label>نتیجه (عدد) — مثلاً تعداد تماس، فروش، استوری</label><input id="rval" inputmode="numeric" value="'+esc(r&&r.value?r.value:'')+'">';
   h+='<label>توضیح و بازخورد (اگر مشکل دارید بنویسید چه کمکی لازم است)</label><textarea id="rnote">'+esc(r?r.note:'')+'</textarea>';
-  h+='<button class="btn full" onclick="sendReport('+(t?'\''+t.id+'\'':'null')+','+(r&&r.id&&r.date===today()?'\''+r.id+'\'':'null')+')">ثبت گزارش</button></div>';
+  h+='<button class="btn full" onclick="sendReport('+(t?'\''+sid(t.id)+'\'':'null')+','+(r&&r.id&&r.date===today()?'\''+sid(r.id)+'\'':'null')+')">ثبت گزارش</button></div>';
   showModal(h);
 }
 function pickSt(b){ b.parentNode.querySelectorAll('button').forEach(function(x){x.classList.remove('on')}); b.classList.add('on'); }
@@ -293,11 +301,11 @@ function repItem(r, admin){
     '<div class="muted">'+(admin?esc(userName(r.user_id))+' · ':'')+esc(areaName(r.area))+' · '+jday(r.date)+'</div>'+
     (r.note?'<div style="margin-top:4px;font-size:14px">'+esc(r.note)+'</div>':'')+
     (r.admin_comment?'<div class="cm">💬 مدیر: '+esc(r.admin_comment)+'</div>':'')+
-    (admin?'<button class="btn ghost" onclick="openComment(\''+esc(r.id)+'\')">'+(r.admin_comment?'ویرایش نظر':'نوشتن نظر / بازخورد')+'</button>':'')+'</div>';
+    (admin?'<button class="btn ghost" onclick="openComment(\''+sid(r.id)+'\')">'+(r.admin_comment?'ویرایش نظر':'نوشتن نظر / بازخورد')+'</button>':'')+'</div>';
 }
 function openComment(id){
   var r=S.data.reports.find(function(x){return x.id===id});
-  showModal('<div class="sheet"><h2>نظر مدیر</h2><div class="muted">'+esc(userName(r.user_id))+' · '+esc(r.task_title)+'</div><textarea id="cmt" style="margin-top:10px">'+esc(r.admin_comment||'')+'</textarea><div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveComment(\''+esc(id)+'\')">ثبت</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
+  showModal('<div class="sheet"><h2>نظر مدیر</h2><div class="muted">'+esc(userName(r.user_id))+' · '+esc(r.task_title)+'</div><textarea id="cmt" style="margin-top:10px">'+esc(r.admin_comment||'')+'</textarea><div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveComment(\''+sid(id)+'\')">ثبت</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
 }
 async function saveComment(id){
   var c=$('#cmt').value.trim();
@@ -329,7 +337,7 @@ function viewDash(){
       var ts=tasksFor(u), daily=ts.filter(function(t){return t.kind==='daily'});
       var dd=daily.filter(function(t){return tr.some(function(r){return r.user_id===u.id&&r.task_id===t.id&&r.status==='done'})}).length;
       var uw=wr.filter(function(r){return r.user_id===u.id}), pct=daily.length?Math.round(dd*100/daily.length):0;
-      h+='<tr onclick="S.filter={user:\''+u.id+'\'};go(\'reports\')" style="cursor:pointer"><td><b>'+esc(u.name)+'</b><div class="muted">'+(u.areas||'').split(',').filter(Boolean).map(areaName).join('، ')+'</div></td><td>'+fa(tr.filter(function(r){return r.user_id===u.id}).length)+'</td><td>'+fa(dd)+'/'+fa(daily.length)+'<div class="bar"><i style="width:'+pct+'%"></i></div></td><td>'+fa(uw.filter(function(r){return r.status==='done'}).length)+' از '+fa(uw.length)+'</td><td style="color:var(--bad)">'+fa(uw.filter(function(r){return r.status==='problem'}).length)+'</td></tr>';
+      h+='<tr onclick="S.filter={user:\''+sid(u.id)+'\'};go(\'reports\')" style="cursor:pointer"><td><b>'+esc(u.name)+'</b><div class="muted">'+(u.areas||'').split(',').filter(Boolean).map(areaName).join('، ')+'</div></td><td>'+fa(tr.filter(function(r){return r.user_id===u.id}).length)+'</td><td>'+fa(dd)+'/'+fa(daily.length)+'<div class="bar"><i style="width:'+pct+'%"></i></div></td><td>'+fa(uw.filter(function(r){return r.status==='done'}).length)+' از '+fa(uw.length)+'</td><td style="color:var(--bad)">'+fa(uw.filter(function(r){return r.status==='problem'}).length)+'</td></tr>';
     }); h+='</table>'; }
   h+='</div>';
   // اهداف هفته
@@ -352,12 +360,12 @@ function viewTasks(){
     h+='<div class="card"><h2>'+esc(a.name)+'</h2>';
     ['goal','daily','weekly'].forEach(function(k){ var l=ts.filter(function(t){return t.kind===k}); if(!l.length) return;
       h+='<div class="sect">'+KIND[k]+'</div>';
-      l.forEach(function(t){ h+='<div class="task" onclick="editTask(\''+t.id+'\')" style="'+(t.active?'':'opacity:.45')+'"><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+(t.assignee?' · فقط برای '+esc(userName(t.assignee)):'')+(t.active?'':' · غیرفعال')+'</div></div></div>'; });
+      l.forEach(function(t){ h+='<div class="task" onclick="editTask(\''+sid(t.id)+'\')" style="'+(t.active?'':'opacity:.45')+'"><div class="grow"><div class="tt">'+esc(t.title)+'</div><div class="tg">🎯 '+esc(t.target)+(t.assignee?' · فقط برای '+esc(userName(t.assignee)):'')+(t.active?'':' · غیرفعال')+'</div></div></div>'; });
     });
     if(!ts.length) h+='<div class="muted">کاری تعریف نشده</div>';
     h+='</div>';
   });
-  h+='<div class="card"><h2>حوزه‌ها</h2>'+S.data.areas.map(function(a){return '<div class="row" style="margin-bottom:6px"><input value="'+esc(a.name)+'" id="ar_'+a.id+'" class="grow" style="width:auto"><button class="btn sec" onclick="saveArea(\''+a.id+'\')">ذخیره</button></div>'}).join('')+
+  h+='<div class="card"><h2>حوزه‌ها</h2>'+S.data.areas.map(function(a){return '<div class="row" style="margin-bottom:6px"><input value="'+esc(a.name)+'" id="ar_'+sid(a.id)+'" class="grow" style="width:auto"><button class="btn sec" onclick="saveArea(\''+sid(a.id)+'\')">ذخیره</button></div>'}).join('')+
     '<div class="row"><input id="ar_new" placeholder="حوزه جدید" class="grow" style="width:auto"><button class="btn" onclick="saveArea(null)">افزودن</button></div></div>';
   return h;
 }
@@ -371,7 +379,7 @@ function editTask(id){
     '<label>هدف / عدد مورد انتظار</label><textarea id="ttarget">'+esc(t.target)+'</textarea>'+
     '<label>برای چه کسی؟</label><select id="tassg"><option value="">همه کارمندان این حوزه</option>'+emps.map(function(u){return '<option value="'+u.id+'"'+(u.id===t.assignee?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select>'+
     '<label><input type="checkbox" id="tact" style="width:auto" '+(t.active?'checked':'')+'> فعال</label>'+
-    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveTask('+(id?'\''+id+'\'':'null')+')">ذخیره</button>'+(id?'<button class="btn danger" onclick="delTask(\''+id+'\')">حذف</button>':'')+'<button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
+    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveTask('+(id?'\''+sid(id)+'\'':'null')+')">ذخیره</button>'+(id?'<button class="btn danger" onclick="delTask(\''+sid(id)+'\')">حذف</button>':'')+'<button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
 }
 async function saveTask(id){
   var b={id:id||uid(),area:$('#tarea').value,kind:$('#tkind').value,title:$('#ttitle').value.trim(),target:$('#ttarget').value.trim(),assignee:$('#tassg').value,active:$('#tact').checked?1:0};
@@ -391,7 +399,7 @@ async function saveArea(id){
 function viewTeam(){
   var h='<button class="btn full" style="margin:0 0 12px" onclick="editUser(null)">+ کارمند جدید</button><div class="card"><h2>اعضای تیم</h2>';
   S.data.users.forEach(function(u){
-    h+='<div class="task" onclick="editUser(\''+u.id+'\')" style="'+(u.active?'':'opacity:.45')+'"><div class="dot" style="background:var(--pl);border-color:var(--pl);color:var(--p)">'+esc(u.name.charAt(0))+'</div><div class="grow"><div class="tt">'+esc(u.name)+(u.role==='admin'?' <span class="chip">مدیر</span>':'')+(u.active?'':' <span class="chip">غیرفعال</span>')+'</div><div class="tg" dir="ltr" style="text-align:right">'+esc(u.username)+'</div><div class="tg">'+(u.areas||'').split(',').filter(Boolean).map(areaName).join('، ')+'</div></div></div>';
+    h+='<div class="task" onclick="editUser(\''+sid(u.id)+'\')" style="'+(u.active?'':'opacity:.45')+'"><div class="dot" style="background:var(--pl);border-color:var(--pl);color:var(--p)">'+esc(u.name.charAt(0))+'</div><div class="grow"><div class="tt">'+esc(u.name)+(u.role==='admin'?' <span class="chip">مدیر</span>':'')+(u.active?'':' <span class="chip">غیرفعال</span>')+'</div><div class="tg" dir="ltr" style="text-align:right">'+esc(u.username)+'</div><div class="tg">'+(u.areas||'').split(',').filter(Boolean).map(areaName).join('، ')+'</div></div></div>';
   });
   h+='</div><div class="card"><h2>نصب برای کارمندان</h2><div class="muted">فایل APK را برای کارمندان بفرستید. در اولین اجرا این آدرس را وارد کنند (اگر از قبل در اپ نیست):</div><div dir="ltr" style="margin-top:8px;font-weight:700;word-break:break-all;user-select:all">'+esc(S.server)+'</div><div class="muted" style="margin-top:6px">روی آیفون یا کامپیوتر هم همین آدرس را در مرورگر باز کنید.</div></div>';
   return h;
@@ -406,7 +414,7 @@ function editUser(id){
     '<label>نقش</label><select id="url"><option value="employee"'+(u.role!=='admin'?' selected':'')+'>کارمند</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>مدیر</option></select>'+
     '<label>حوزه‌های کاری</label>'+S.data.areas.map(function(a){return '<label style="color:var(--t);margin:6px 0"><input type="checkbox" class="uar" value="'+a.id+'" style="width:auto" '+(ar.indexOf(a.id)>=0?'checked':'')+'> '+esc(a.name)+'</label>'}).join('')+
     '<label><input type="checkbox" id="uact" style="width:auto" '+(u.active?'checked':'')+'> فعال (کارمند غیرفعال نمی‌تواند وارد شود)</label>'+
-    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveUser('+(id?'\''+id+'\'':'null')+')">ذخیره</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
+    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveUser('+(id?'\''+sid(id)+'\'':'null')+')">ذخیره</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
 }
 async function saveUser(id){
   var b={id:id||uid(),name:$('#unm').value.trim(),username:en($('#uus').value.trim()),password:en($('#upw').value),role:$('#url').value,
@@ -446,8 +454,8 @@ async function render(){
   var tabs=isAdmin()?TABS_ADMIN:TABS_EMP;
   if(!S.tab||!tabs.some(function(t){return t[0]===S.tab})) S.tab=tabs[0][0];
   var title=tabs.find(function(t){return t[0]===S.tab})[2];
-  app.innerHTML=(!S.online?'<div class="offline">آفلاین هستید؛ گزارش‌ها ذخیره و بعداً ارسال می‌شوند'+(S.outbox.length?' ('+fa(S.outbox.length)+' در صف)':'')+'</div>'
-      :(S.outbox.length?'<div class="offline">'+fa(S.outbox.length)+' گزارش هنوز به سرور نرسیده؛ دوباره تلاش می‌شود</div>':''))+
+  app.innerHTML=(!S.online?'<div class="offline">آفلاین هستید؛ گزارش‌ها ذخیره و بعداً ارسال می‌شوند'+(pending()?' ('+fa(pending())+' در صف)':'')+'</div>'
+      :(pending()?'<div class="offline">'+fa(pending())+' گزارش هنوز به سرور نرسیده؛ دوباره تلاش می‌شود</div>':''))+
     '<header><div style="flex:1"><h1>'+title+'</h1><div class="sub">'+esc(me().name)+'</div></div><button class="pill" onclick="sync()">↻ به‌روزرسانی</button></header>'+
     '<main>'+VIEWS[S.tab]()+'</main><nav class="tabs">'+tabs.map(function(t){return '<button class="'+(t[0]===S.tab?'on':'')+'" onclick="go(\''+t[0]+'\')"><span class="i">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</nav>';
 }
