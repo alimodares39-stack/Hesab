@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#000000">
 <title>برنامه کار تیم</title>
 <style>
 @font-face{font-family:Vazirmatn;src:url(data:font/woff2;base64,__FONT__) format('woff2');font-weight:100 900;font-display:swap}
-:root{--p:#0f766e;--pl:#ccfbf1;--bg:#f1f5f9;--card:#fff;--t:#0f172a;--m:#64748b;--b:#e2e8f0;--ok:#16a34a;--warn:#d97706;--bad:#dc2626}
+:root{color-scheme:dark;--p:#d4d7dd;--pl:#26282c;--bg:#050505;--card:#141414;--in:#0d0d0d;--t:#f3f4f6;--m:#9ca3af;--b:#2b2b2e;--ok:#22c55e;--warn:#f59e0b;--bad:#f87171;--silver:linear-gradient(135deg,#f8fafc 0%,#b8bdc6 45%,#eceef1 60%,#8b9099 100%)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--t);font-family:Vazirmatn,Tahoma,sans-serif;font-size:15px}
 button,input,select,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:5;background:var(--p);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
+header{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--b);color:var(--t);padding:12px 16px;display:flex;align-items:center;gap:10px;padding-top:max(12px,env(safe-area-inset-top))}
 header h1{font-size:17px;margin:0;flex:1}
 header .sub{font-size:12px;opacity:.85}
 main{padding:12px;max-width:860px;margin:0 auto;padding-bottom:90px}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--b);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#000;border-top:1px solid var(--b);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button .i{font-size:20px;line-height:1}
 nav.tabs button.on{color:var(--p);font-weight:700}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card{background:var(--card);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:12px}
 .card h2{font-size:15px;margin:0 0 10px}
 .muted{color:var(--m);font-size:13px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .grow{flex:1}
 label{display:block;font-size:13px;color:var(--m);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--b);border-radius:10px;background:#fff}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--b);border-radius:10px;background:var(--in)}
 textarea{min-height:70px;resize:vertical}
-.btn{border:0;border-radius:10px;padding:10px 16px;background:var(--p);color:#fff;font-weight:600;cursor:pointer}
-.btn.sec{background:var(--pl);color:var(--p)}
+.btn{border:0;border-radius:10px;padding:10px 16px;background:var(--silver);color:#0a0a0a;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--pl);color:var(--t);border:1px solid var(--b)}
 .btn.ghost{background:none;color:var(--p);padding:6px 10px}
-.btn.danger{background:#fee2e2;color:var(--bad)}
+.btn.danger{background:#2a1212;color:var(--bad)}
 .btn.full{width:100%;margin-top:14px}
 .btn:disabled{opacity:.5}
 .task{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--b);cursor:pointer}
@@ -42,9 +42,9 @@ textarea{min-height:70px;resize:vertical}
 .tt{font-weight:600}
 .tg{font-size:13px;color:var(--m);margin-top:2px}
 .chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--bg);color:var(--m);margin-inline-start:4px}
-.chip.done{background:#dcfce7;color:var(--ok)}.chip.partial{background:#fef3c7;color:var(--warn)}.chip.problem{background:#fee2e2;color:var(--bad)}
-.goal{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}
-.goal .muted{color:#ccfbf1}
+.chip.done{background:#0f2a18;color:var(--ok)}.chip.partial{background:#2d2208;color:var(--warn)}.chip.problem{background:#2a1212;color:var(--bad)}
+.goal{background:linear-gradient(135deg,#1c1d20,#2e3036);border-color:#3a3c42;color:#fff}
+.goal .muted{color:#c7cad1}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
 .stat b{display:block;font-size:22px}
@@ -54,28 +54,29 @@ th{color:var(--m);font-weight:500}
 .bar{height:6px;background:var(--b);border-radius:6px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--ok)}
 .rep{border-top:1px solid var(--b);padding:10px 0}
 .rep:first-of-type{border-top:0}
-.cm{background:#eff6ff;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px}
+.cm{background:#1d1f24;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px}
 .seg{display:flex;gap:6px}
-.seg button{flex:1;padding:10px 4px;border:1px solid var(--b);border-radius:10px;background:#fff;font-size:13px}
+.seg button{flex:1;padding:10px 4px;border:1px solid var(--b);border-radius:10px;background:var(--in);font-size:13px}
 .seg button.on.done{background:var(--ok);color:#fff;border-color:var(--ok)}
 .seg button.on.partial{background:var(--warn);color:#fff;border-color:var(--warn)}
 .seg button.on.problem{background:var(--bad);color:#fff;border-color:var(--bad)}
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px;max-height:92vh;overflow:auto;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);border:1px solid var(--b);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px;max-height:92vh;overflow:auto;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 @media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
-.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90%}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#e5e7eb;color:#0a0a0a;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90%}
 .center{max-width:420px;margin:40px auto}
-.logo{width:64px;height:64px;border-radius:18px;background:var(--p);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.logo{width:120px;margin:6px auto 14px}.logo svg,.hlogo svg{display:block;width:100%;height:auto}.hlogo{width:40px;flex:none}
 .err{color:var(--bad);font-size:13px;margin-top:8px}
-.pill{font-size:12px;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:20px;border:0;color:#fff}
+.pill{font-size:12px;background:#1f2023;padding:4px 10px;border-radius:20px;border:1px solid var(--b);color:var(--t)}
 .sect{font-size:13px;font-weight:700;color:var(--p);margin:14px 0 4px}
-.offline{background:#fef3c7;color:#92400e;font-size:12px;text-align:center;padding:4px}
+.offline{background:#2d2208;color:#fcd34d;font-size:12px;text-align:center;padding:4px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
 'use strict';
+var LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset=".45" stop-color="#9ca3af"/><stop offset=".6" stop-color="#e5e7eb"/><stop offset="1" stop-color="#6b7280"/></linearGradient></defs><path fill="url(#g)" d="M335 8L645 570H368L342 493H480L353 215L135 570H10ZM425 28H483L648 335L785 28H888V570H812L802 210L702 445H645Z"/></svg>';
 // ---------- تنظیمات و ابزار ----------
 var BAKED_SERVER = '__SERVER__';
 var STATUS = {done:'انجام شد', partial:'نیمه‌کاره', problem:'مشکل دارم'};
@@ -171,7 +172,7 @@ function logout(expired){
 
 // ---------- صفحه‌های ورود ----------
 function viewServer(){
-  return '<div class="center card"><div class="logo">✓</div><h2 style="text-align:center">برنامه کار تیم</h2>'+
+  return '<div class="center card"><div class="logo">'+LOGO+'</div><h2 style="text-align:center">برنامه کار تیم</h2>'+
   '<p class="muted">آدرس سرور را که مدیر به شما داده وارد کنید.</p>'+
   '<label>آدرس سرور</label><input id="srv" dir="ltr" placeholder="https://team.example.workers.dev" value="'+esc(S.server)+'">'+
   '<div id="err" class="err"></div><button class="btn full" onclick="setServer()">ادامه</button></div>';
@@ -185,14 +186,14 @@ async function setServer(){
 }
 async function fetchStatus(){ return api('status'); }
 function viewLogin(){
-  if (S.needsSetup) return '<div class="center card"><div class="logo">✓</div><h2 style="text-align:center">راه‌اندازی اولیه</h2>'+
+  if (S.needsSetup) return '<div class="center card"><div class="logo">'+LOGO+'</div><h2 style="text-align:center">راه‌اندازی اولیه</h2>'+
     '<p class="muted">سرور تازه است. حساب مدیر را بسازید. کارها و هدف‌های سه حوزه به‌صورت نمونه اضافه می‌شوند.</p>'+
     '<label>نام شما</label><input id="nm" value="مدیر">'+
     '<label>نام کاربری</label><input id="us" dir="ltr" autocapitalize="off">'+
     '<label>رمز عبور (حداقل ۶ حرف)</label><input id="pw" type="password" dir="ltr">'+
     '<label>کد راه‌اندازی (فقط اگر در Cloudflare متغیر SETUP_CODE گذاشته‌اید)</label><input id="sc" dir="ltr">'+
     '<div id="err" class="err"></div><button class="btn full" onclick="doSetup()">ساخت حساب مدیر</button></div>';
-  return '<div class="center card"><div class="logo">✓</div><h2 style="text-align:center">ورود</h2>'+
+  return '<div class="center card"><div class="logo">'+LOGO+'</div><h2 style="text-align:center">ورود</h2>'+
     '<label>نام کاربری</label><input id="us" dir="ltr" autocapitalize="off" autocomplete="username">'+
     '<label>رمز عبور</label><input id="pw" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()">'+
     '<div id="err" class="err"></div><button class="btn full" onclick="doLogin()">ورود</button>'+
@@ -231,7 +232,7 @@ function reportFor(uidv, taskId, kind){
   return list[0];
 }
 
-// ---------- پنل کارمند: امروز ----------
+// ---------- پنل هم‌تیمی: امروز ----------
 function viewToday(){
   var u=me(), d=today(), ts=tasksFor(u);
   var goals=ts.filter(function(t){return t.kind==='goal'}), daily=ts.filter(function(t){return t.kind==='daily'}), weekly=ts.filter(function(t){return t.kind==='weekly'});
@@ -299,7 +300,7 @@ function viewReports(){
   var h='<div class="card"><div class="row">';
   h+='<div class="grow"><label>از</label><select onchange="S.filter.from=this.value;render()">'+dateOpts(from)+'</select></div>';
   h+='<div class="grow"><label>تا</label><select onchange="S.filter.to=this.value;render()">'+dateOpts(to)+'</select></div></div><div class="row">';
-  if(admin) h+='<div class="grow"><label>کارمند</label><select onchange="S.filter.user=this.value;render()"><option value="">همه</option>'+S.data.users.map(function(u){return '<option value="'+u.id+'"'+(f.user===u.id?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select></div>';
+  if(admin) h+='<div class="grow"><label>هم‌تیمی</label><select onchange="S.filter.user=this.value;render()"><option value="">همه</option>'+S.data.users.map(function(u){return '<option value="'+u.id+'"'+(f.user===u.id?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select></div>';
   h+='<div class="grow"><label>حوزه</label><select onchange="S.filter.area=this.value;render()"><option value="">همه</option>'+S.data.areas.map(function(a){return '<option value="'+a.id+'"'+(f.area===a.id?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select></div>';
   h+='<div class="grow"><label>وضعیت</label><select onchange="S.filter.status=this.value;render()"><option value="">همه</option>'+Object.keys(STATUS).map(function(k){return '<option value="'+k+'"'+(f.status===k?' selected':'')+'>'+STATUS[k]+'</option>'}).join('')+'</select></div>';
   h+='</div>'+(admin?'<button class="btn sec full" onclick="exportCsv()">دانلود اکسل (CSV) همین گزارش‌ها</button>':'')+'</div>';
@@ -343,8 +344,8 @@ function viewDash(){
   var h='<div class="card"><h2>امروز، '+jday(d)+'</h2><div class="stats">'+
     stat(tr.length,'گزارش امروز')+stat(emps.filter(function(u){return !tr.some(function(r){return r.user_id===u.id})}).length,'بدون گزارش امروز')+
     stat(wr.filter(function(r){return r.status==='done'}).length,'انجام‌شده این هفته')+stat(wr.filter(function(r){return r.status==='problem'}).length,'مشکل این هفته')+'</div></div>';
-  h+='<div class="card"><h2>عملکرد کارمندان (هفته از شنبه '+jdate(ws,{day:'numeric',month:'long'})+')</h2>';
-  if(!emps.length) h+='<div class="muted">هنوز کارمندی اضافه نکرده‌اید. از تب «تیم» کارمند بسازید.</div>';
+  h+='<div class="card"><h2>عملکرد هم‌تیمی‌ها (هفته از شنبه '+jdate(ws,{day:'numeric',month:'long'})+')</h2>';
+  if(!emps.length) h+='<div class="muted">هنوز هم‌تیمی‌ای اضافه نکرده‌اید. از تب «تیم» هم‌تیمی بسازید.</div>';
   else { h+='<table><tr><th>نام</th><th>امروز</th><th>روزانه امروز</th><th>هفته</th><th>مشکل</th></tr>';
     emps.forEach(function(u){
       var ts=tasksFor(u), daily=ts.filter(function(t){return t.kind==='daily'});
@@ -390,7 +391,7 @@ function editTask(id){
     '<label>نوع</label><select id="tkind">'+Object.keys(KIND).map(function(k){return '<option value="'+k+'"'+(k===t.kind?' selected':'')+'>'+KIND[k]+'</option>'}).join('')+'</select>'+
     '<label>کار</label><input id="ttitle" value="'+esc(t.title)+'">'+
     '<label>هدف / عدد مورد انتظار</label><textarea id="ttarget">'+esc(t.target)+'</textarea>'+
-    '<label>برای چه کسی؟</label><select id="tassg"><option value="">همه کارمندان این حوزه</option>'+emps.map(function(u){return '<option value="'+u.id+'"'+(u.id===t.assignee?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select>'+
+    '<label>برای چه کسی؟</label><select id="tassg"><option value="">همه هم‌تیمی‌های این حوزه</option>'+emps.map(function(u){return '<option value="'+u.id+'"'+(u.id===t.assignee?' selected':'')+'>'+esc(u.name)+'</option>'}).join('')+'</select>'+
     '<label><input type="checkbox" id="tact" style="width:auto" '+(t.active?'checked':'')+'> فعال</label>'+
     '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveTask('+(id?'\''+sid(id)+'\'':'null')+')">ذخیره</button>'+(id?'<button class="btn danger" onclick="delTask(\''+sid(id)+'\')">حذف</button>':'')+'<button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
 }
@@ -410,23 +411,23 @@ async function saveArea(id){
 
 // ---------- پنل مدیر: تیم ----------
 function viewTeam(){
-  var h='<button class="btn full" style="margin:0 0 12px" onclick="editUser(null)">+ کارمند جدید</button><div class="card"><h2>اعضای تیم</h2>';
+  var h='<button class="btn full" style="margin:0 0 12px" onclick="editUser(null)">+ هم‌تیمی جدید</button><div class="card"><h2>اعضای تیم</h2>';
   S.data.users.forEach(function(u){
     h+='<div class="task" onclick="editUser(\''+sid(u.id)+'\')" style="'+(u.active?'':'opacity:.45')+'"><div class="dot" style="background:var(--pl);border-color:var(--pl);color:var(--p)">'+esc(u.name.charAt(0))+'</div><div class="grow"><div class="tt">'+esc(u.name)+(u.role==='admin'?' <span class="chip">مدیر</span>':'')+(u.active?'':' <span class="chip">غیرفعال</span>')+'</div><div class="tg" dir="ltr" style="text-align:right">'+esc(u.username)+'</div><div class="tg">'+(u.areas||'').split(',').filter(Boolean).map(function(a){return esc(areaName(a))}).join('، ')+'</div></div></div>';
   });
-  h+='</div><div class="card"><h2>نصب برای کارمندان</h2><div class="muted">فایل APK را برای کارمندان بفرستید. در اولین اجرا این آدرس را وارد کنند (اگر از قبل در اپ نیست):</div><div dir="ltr" style="margin-top:8px;font-weight:700;word-break:break-all;user-select:all">'+esc(S.server)+'</div><div class="muted" style="margin-top:6px">روی آیفون یا کامپیوتر هم همین آدرس را در مرورگر باز کنید.</div></div>';
+  h+='</div><div class="card"><h2>نصب برای هم‌تیمی‌ها</h2><div class="muted">فایل APK را برای هم‌تیمی‌ها بفرستید. در اولین اجرا این آدرس را وارد کنند (اگر از قبل در اپ نیست):</div><div dir="ltr" style="margin-top:8px;font-weight:700;word-break:break-all;user-select:all">'+esc(S.server)+'</div><div class="muted" style="margin-top:6px">روی آیفون یا کامپیوتر هم همین آدرس را در مرورگر باز کنید.</div></div>';
   return h;
 }
 function editUser(id){
   var u=id?S.data.users.find(function(x){return x.id===id}):{name:'',username:'',role:'employee',areas:'',active:1};
   var ar=(u.areas||'').split(',');
-  showModal('<div class="sheet"><h2>'+(id?'ویرایش':'کارمند جدید')+'</h2>'+
+  showModal('<div class="sheet"><h2>'+(id?'ویرایش':'هم‌تیمی جدید')+'</h2>'+
     '<label>نام</label><input id="unm" value="'+esc(u.name)+'">'+
     '<label>نام کاربری (انگلیسی)</label><input id="uus" dir="ltr" autocapitalize="off" value="'+esc(u.username)+'">'+
     '<label>'+(id?'رمز جدید (خالی بگذارید تا عوض نشود)':'رمز عبور')+'</label><input id="upw" dir="ltr">'+
-    '<label>نقش</label><select id="url"><option value="employee"'+(u.role!=='admin'?' selected':'')+'>کارمند</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>مدیر</option></select>'+
+    '<label>نقش</label><select id="url"><option value="employee"'+(u.role!=='admin'?' selected':'')+'>هم‌تیمی</option><option value="admin"'+(u.role==='admin'?' selected':'')+'>مدیر</option></select>'+
     '<label>حوزه‌های کاری</label>'+S.data.areas.map(function(a){return '<label style="color:var(--t);margin:6px 0"><input type="checkbox" class="uar" value="'+a.id+'" style="width:auto" '+(ar.indexOf(a.id)>=0?'checked':'')+'> '+esc(a.name)+'</label>'}).join('')+
-    '<label><input type="checkbox" id="uact" style="width:auto" '+(u.active?'checked':'')+'> فعال (کارمند غیرفعال نمی‌تواند وارد شود)</label>'+
+    '<label><input type="checkbox" id="uact" style="width:auto" '+(u.active?'checked':'')+'> فعال (هم‌تیمی غیرفعال نمی‌تواند وارد شود)</label>'+
     '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveUser('+(id?'\''+sid(id)+'\'':'null')+')">ذخیره</button><button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
 }
 async function saveUser(id){
@@ -440,7 +441,7 @@ async function saveUser(id){
 // ---------- حساب من ----------
 function viewMe(){
   var u=me();
-  return '<div class="card"><h2>'+esc(u.name)+'</h2><div class="muted" dir="ltr" style="text-align:right">'+esc(u.username)+'</div><div class="muted">'+(u.role==='admin'?'مدیر':'کارمند')+' · '+myAreas().map(function(a){return esc(areaName(a))}).join('، ')+'</div></div>'+
+  return '<div class="card"><h2>'+esc(u.name)+'</h2><div class="muted" dir="ltr" style="text-align:right">'+esc(u.username)+'</div><div class="muted">'+(u.role==='admin'?'مدیر':'هم‌تیمی')+' · '+myAreas().map(function(a){return esc(areaName(a))}).join('، ')+'</div></div>'+
     '<div class="card"><h2>تغییر رمز</h2><label>رمز فعلی</label><input id="op" type="password" dir="ltr"><label>رمز جدید</label><input id="np" type="password" dir="ltr"><button class="btn full" onclick="chPass()">تغییر رمز</button></div>'+
     '<div class="card"><div class="muted">سرور: <span dir="ltr">'+esc(S.server)+'</span></div><button class="btn danger full" onclick="logout()">خروج از حساب</button></div>';
 }
@@ -469,7 +470,7 @@ async function render(){
   var title=tabs.find(function(t){return t[0]===S.tab})[2];
   app.innerHTML=(!S.online?'<div class="offline">آفلاین هستید؛ گزارش‌ها ذخیره و بعداً ارسال می‌شوند'+(pending()?' ('+fa(pending())+' در صف)':'')+'</div>'
       :(pending()?'<div class="offline">'+fa(pending())+' گزارش هنوز به سرور نرسیده؛ دوباره تلاش می‌شود</div>':''))+
-    '<header><div style="flex:1"><h1>'+title+'</h1><div class="sub">'+esc(me().name)+'</div></div><button class="pill" onclick="sync()">↻ به‌روزرسانی</button></header>'+
+    '<header><div class="hlogo">'+LOGO+'</div><div style="flex:1"><h1>'+title+'</h1><div class="sub">'+esc(me().name)+'</div></div><button class="pill" onclick="sync()">↻ به‌روزرسانی</button></header>'+
     '<main>'+VIEWS[S.tab]()+'</main><nav class="tabs">'+tabs.map(function(t){return '<button class="'+(t[0]===S.tab?'on':'')+'" onclick="go(\''+t[0]+'\')"><span class="i">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</nav>';
 }
 window.onBack=function(){ if($('#modal')){closeModal();return true} if(S.data&&S.tab){var t=(isAdmin()?TABS_ADMIN:TABS_EMP)[0][0]; if(S.tab!==t){go(t);return true}} return false; };
