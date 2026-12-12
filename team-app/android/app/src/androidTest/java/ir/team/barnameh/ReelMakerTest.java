@@ -69,6 +69,9 @@ public class ReelMakerTest {
         int h = Integer.parseInt(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
         long dur = Long.parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
         String audio = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO);
+        String rot = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
+        android.util.Log.i("ReelMakerTest", "size=" + w + "x" + h + " rotation=" + rot + " dur=" + dur + " audio=" + audio + " bytes=" + out.length());
+        if ("90".equals(rot) || "270".equals(rot)) { int t = w; w = h; h = t; } // نمایش عمودی با متادیتای چرخش
         // فریم‌هایی برای بررسی چشمی (در CI بیرون کشیده می‌شوند)
         long[] at = {1_000_000L, 4_000_000L, 7_000_000L};
         for (int i = 0; i < at.length; i++) {

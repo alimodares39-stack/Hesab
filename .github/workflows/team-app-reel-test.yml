@@ -34,6 +34,11 @@ jobs:
           script: |
             gradle -p team-app/android connectedDebugAndroidTest --no-daemon || (adb logcat -d | grep -iE "media3|transformer|ReelMaker|AndroidRuntime|TestRunner" | tail -200; exit 1)
             mkdir -p reel-out && adb pull /sdcard/Android/data/ir.team.barnameh/files/ reel-out/ || true
+            adb logcat -d -s ReelMakerTest:I | tail -5
+      - name: Print frames (small JPEG, base64) for review
+        if: always()
+        run: |
+          for f in $(find reel-out -name 'frame*.png' | sort); do echo "FRAME $f"; convert "$f" -resize 360x -quality 70 jpg:- | base64 -w0; echo; echo "ENDFRAME"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
