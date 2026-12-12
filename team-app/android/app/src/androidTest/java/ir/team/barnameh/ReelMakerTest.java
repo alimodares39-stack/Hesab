@@ -76,7 +76,13 @@ public class ReelMakerTest {
         long[] at = {1_000_000L, 4_000_000L, 7_000_000L};
         for (int i = 0; i < at.length; i++) {
             Bitmap b = r.getFrameAtTime(at[i], MediaMetadataRetriever.OPTION_CLOSEST);
-            if (b != null) try (OutputStream o = new FileOutputStream(new File(dir, "frame" + i + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+            if (b == null) continue;
+            // کوچک و در logcat (اپ بعد از تست حذف می‌شود و فایل‌هایش هم)
+            Bitmap sm = Bitmap.createScaledBitmap(b, b.getWidth() / 3, b.getHeight() / 3, true);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            sm.compress(Bitmap.CompressFormat.JPEG, 70, bo);
+            String b64 = android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP);
+            for (int k = 0; k < b64.length(); k += 3000) android.util.Log.i("ReelFrames", i + ":" + b64.substring(k, Math.min(b64.length(), k + 3000)));
         }
         r.release();
         assertEquals(1080, w);
