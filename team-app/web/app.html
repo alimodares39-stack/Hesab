@@ -73,6 +73,16 @@ th{color:var(--m);font-weight:500}
 .err{color:var(--bad);font-size:13px;margin-top:8px}
 .pill{font-size:12px;background:#1f2023;padding:4px 10px;border-radius:20px;border:1px solid var(--b);color:var(--t)}
 .sect{font-size:13px;font-weight:700;color:var(--p);margin:14px 0 4px}
+.subtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.subtabs button{flex:none;border:1px solid var(--b);background:var(--in);border-radius:20px;padding:7px 12px;font-size:13px;color:var(--m)}
+.subtabs button.on{background:var(--silver);color:#0a0a0a;font-weight:700;border-color:transparent}
+.subtabs.small button{font-size:12px;padding:5px 10px}
+.clip{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--b)}
+.clip img,.clip .noimg{width:54px;height:96px;object-fit:cover;border-radius:8px;background:#000;flex:none;display:flex;align-items:center;justify-content:center}
+.clip input{margin-top:4px}
+.clip input.num{width:64px;display:inline-block;padding:2px 6px;margin:0}
+.cbtn{display:flex;flex-direction:column}
+.bar.big{height:10px;margin:14px 0 6px}
 .offline{background:#2d2208;color:#fcd34d;font-size:12px;text-align:center;padding:4px}
 </style>
 </head>
@@ -639,13 +649,177 @@ async function chPass(){
   try{ await api('password',{old:en($('#op').value),new:en($('#np').value)}); toast('رمز تغییر کرد'); $('#op').value=$('#np').value=''; }catch(e){ toast(e.message); }
 }
 
+// ---------- محتوا: ادیتور خودکار ریلز، ایده‌ها، تقویم، راهنما، چک‌لیست ----------
+var CONTENT = __CONTENT__;
+var NB = window.AndroidBridge;
+function canEdit(){ try{ return !!(NB && NB.canEdit && NB.canEdit()); }catch(e){ return false; } }
+var R = { sub:'reel', clips:[], prompt:'', target:25, contact:localStorage.getItem('reel_contact')||'', plan:null, busy:'', progress:0, done:null, err:'', note:'', guide:-1, pillar:0 };
+function setSub(s){ R.sub=s; render(); window.scrollTo(0,0); }
+function viewContent(){
+  var subs=[['reel','🎬 ساخت ریلز'],['ideas','💡 ایده‌ها'],['plan','🗓 برنامه'],['guide','📘 راهنما'],['check','☑ چک‌لیست']];
+  var h='<div class="subtabs">'+subs.map(function(s){return '<button class="'+(R.sub===s[0]?'on':'')+'" onclick="setSub(\''+s[0]+'\')">'+s[1]+'</button>'}).join('')+'</div>';
+  return h+({reel:viewReel,ideas:viewIdeas,plan:viewPlanWeek,guide:viewGuide,check:viewChecks}[R.sub]||viewReel)();
+}
+
+// --- ادیتور ---
+function viewReel(){
+  var h='';
+  if(!canEdit()) h+='<div class="card muted">ساخت ویدیو فقط داخل اپ اندروید کار می‌کند. بقیه بخش‌ها (ایده‌ها، برنامه، راهنما) همین‌جا هم هست.</div>';
+  h+='<div class="card"><h2>۱. کلیپ‌ها را به ترتیب انتخاب کنید</h2><div class="muted">هر شات ۵ تا ۸ ثانیه کافی است. برای هر کلیپ یکی دو کلمه بنویسید که چیست (مثلاً «جوش»، «نصب در مغازه»)؛ هوش مصنوعی بهتر می‌چیند.</div>';
+  R.clips.forEach(function(c,i){
+    h+='<div class="clip">'+(c.thumb?'<img src="'+esc(c.thumb)+'" alt="">':'<div class="noimg">🎞</div>')+
+      '<div class="grow"><div class="muted">کلیپ '+fa(i+1)+' · '+fa(Math.round(c.dur))+' ثانیه</div><input value="'+esc(c.label)+'" placeholder="این کلیپ چیست؟" oninput="R.clips['+i+'].label=this.value;R.plan=null"></div>'+
+      '<div class="cbtn"><button class="btn ghost" aria-label="بالا" onclick="mvClip('+i+',-1)">▲</button><button class="btn ghost" aria-label="حذف" onclick="rmClip('+i+')">✕</button></div></div>';
+  });
+  h+='<button class="btn sec full" onclick="pickClips()"'+(canEdit()&&!R.busy?'':' disabled')+'>'+(R.clips.length?'➕ افزودن کلیپ':'🎞 انتخاب کلیپ از گالری')+'</button></div>';
+  h+='<div class="card"><h2>۲. بگویید چه ویدیویی می‌خواهید</h2>'+
+    '<textarea id="rp" placeholder="مثلاً: ویدیوی نصب یخچال ویترینی در قصابی آقای رضایی در محله نارمک. اولش چراغ روشن شدن را نشان بده. آخرش بگو برای قیمت دایرکت بدهند." oninput="R.prompt=this.value;R.plan=null">'+esc(R.prompt)+'</textarea>'+
+    '<div class="row" style="margin-top:8px"><label style="margin:0">طول ویدیو</label><select style="width:auto" onchange="R.target=+this.value;R.plan=null">'+[15,25,35,45,60].map(function(n){return '<option value="'+n+'"'+(R.target===n?' selected':'')+'>'+fa(n)+' ثانیه</option>'}).join('')+'</select></div>'+
+    '<label>آیدی یا شماره برای آخر ویدیو (اختیاری)</label><input value="'+esc(R.contact)+'" placeholder="مثلاً ‎@yakhchal_am یا ۰۹۱۲…" oninput="R.contact=this.value;localStorage.setItem(\'reel_contact\',this.value)">'+
+    '<button class="btn full" onclick="makePlan()"'+(R.clips.length&&!R.busy?'':' disabled')+'>'+(R.busy==='plan'?'در حال فکر کردن…':'✨ ساخت نقشه با هوش مصنوعی')+'</button>'+
+    (R.err&&!R.plan?'<div class="err">'+esc(R.err)+'</div>':'')+'</div>';
+  if(R.plan) h+=viewPlanCard();
+  return h;
+}
+function viewPlanCard(){
+  var p=R.plan, h='<div class="card"><h2>۳. نقشه ویدیو را ببینید و اگر خواستید عوض کنید</h2>';
+  if(p.note) h+='<div class="muted" style="margin-bottom:8px">ℹ️ '+esc(p.note)+'</div>';
+  h+='<label>متن قلاب (۳ ثانیه اول)</label><input value="'+esc(p.hook)+'" oninput="R.plan.hook=this.value">';
+  p.segments.forEach(function(s,i){
+    var c=R.clips[s.clip]; if(!c) return;
+    h+='<div class="clip">'+(c.thumb?'<img src="'+esc(c.thumb)+'" alt="">':'<div class="noimg">🎞</div>')+'<div class="grow"><div class="muted">شات '+fa(i+1)+' · کلیپ '+fa(s.clip+1)+
+      ' · <input class="num" type="number" step="0.5" min="1" max="'+Math.floor(c.dur)+'" value="'+(Math.round(s.seconds*2)/2)+'" oninput="R.plan.segments['+i+'].seconds=+this.value||1"> ثانیه</div>'+
+      '<input value="'+esc(s.text)+'" placeholder="متن روی تصویر (اختیاری)" oninput="R.plan.segments['+i+'].text=this.value"></div></div>';
+  });
+  h+='<label>دعوت آخر ویدیو</label><input value="'+esc(p.cta)+'" oninput="R.plan.cta=this.value">'+
+    '<div class="row" style="margin-top:10px"><label style="margin:0" class="grow">صدای خود کلیپ‌ها بماند؟</label><div class="seg" style="width:150px"><button class="'+(p.keepAudio?'on done':'')+'" onclick="R.plan.keepAudio=true;render()">بله</button><button class="'+(!p.keepAudio?'on done':'')+'" onclick="R.plan.keepAudio=false;render()">بی‌صدا</button></div></div>'+
+    '<div class="muted" style="margin-top:4px">بی‌صدا را وقتی بزنید که می‌خواهید موقع انتشار در اینستاگرام موزیک بگذارید.</div>'+
+    '<label>رنگ و نور</label><div class="seg">'+[['natural','طبیعی'],['bright','روشن'],['vivid','پررنگ']].map(function(l){return '<button class="'+(p.look===l[0]?'on done':'')+'" onclick="R.plan.look=\''+l[0]+'\';render()">'+l[1]+'</button>'}).join('')+'</div>'+
+    '<div class="muted" style="margin-top:8px">طول تقریبی: '+fa(Math.round(planSeconds()))+' ثانیه</div>';
+  if(R.busy==='render') h+='<div class="bar big"><i id="rprog" style="width:'+R.progress+'%"></i></div><div class="muted" id="rptxt">در حال ساخت ویدیو… '+fa(R.progress)+'٪ (صفحه را نبندید)</div><button class="btn sec full" onclick="NB.cancelReel()">لغو</button>';
+  else h+='<button class="btn full" onclick="renderReel()"'+(canEdit()&&!R.busy?'':' disabled')+'>🎬 ساخت ویدیو</button>';
+  if(R.err&&R.plan) h+='<div class="err">'+esc(R.err)+'</div>';
+  h+='</div>';
+  if(R.done) h+='<div class="card goal"><h2>✅ ویدیو آماده است</h2><div class="muted">'+(R.done.saved?'در گالری، پوشه «AM Reels» هم ذخیره شد. ':'')+'حجم: '+fa(R.done.mb)+' مگابایت</div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn" onclick="NB.playReel()">▶ پخش</button><button class="btn" onclick="NB.shareReel(true)">📤 اینستاگرام</button><button class="btn sec" onclick="NB.shareReel(false)">ارسال…</button></div></div>';
+  h+='<div class="card"><h2>کپشن پیشنهادی</h2><textarea style="min-height:150px" oninput="R.plan.caption=this.value">'+esc(p.caption)+'</textarea><button class="btn sec full" onclick="copyCaption()">📋 کپی کپشن</button>'+
+    '<div class="muted" style="margin-top:8px">قبل از انتشار، عددها را با برگه فنی چک کنید و چک‌لیست انتشار را بزنید.</div></div>';
+  return h;
+}
+function planSeconds(){ return (R.plan?R.plan.segments.reduce(function(a,s){return a+(+s.seconds||0)},0):0)+2.5; }
+function pickClips(){ if(!canEdit()) return; R.err=''; NB.pickVideos(); }
+function mvClip(i,d){ var j=i+d; if(j<0||j>=R.clips.length) return; var t=R.clips[i]; R.clips[i]=R.clips[j]; R.clips[j]=t; R.plan=null; R.done=null; render(); }
+function rmClip(i){ R.clips.splice(i,1); R.plan=null; R.done=null; render(); }
+async function makePlan(){
+  if(!R.clips.length||R.busy) return;
+  R.busy='plan'; R.err=''; R.done=null; render();
+  try{
+    var p=await api('reel-plan',{prompt:R.prompt,target:R.target,contact:R.contact,clips:R.clips.map(function(c){return {dur:c.dur,label:c.label}})});
+    if(!p||!Array.isArray(p.segments)||!p.segments.length) throw new Error('نقشه‌ای ساخته نشد؛ دوباره امتحان کنید.');
+    R.plan={hook:String(p.hook||''),cta:String(p.cta||''),caption:String(p.caption||''),look:p.look||'bright',keepAudio:p.keepAudio!==false,note:p.note||'',
+      segments:p.segments.filter(function(s){return R.clips[s.clip]}).map(function(s){return {clip:s.clip,seconds:+s.seconds||3,text:String(s.text||'')}})};
+  }catch(e){ R.err=e.message||String(e); }
+  R.busy=''; render();
+}
+// برنامه‌ی دقیق برش برای اپ اندروید: از وسط هر کلیپ به اندازه‌ی ثانیه‌ی خواسته‌شده
+function trim(c, sec){
+  var d=Math.max(0.5,c.dur), s=Math.max(0.8,Math.min(sec,d-0.1));
+  var a=Math.max(0,(d-s)/2); if(d-s>1.2) a=Math.max(0.5,a); // شروع لرزان کلیپ حذف شود
+  a=Math.min(a,Math.max(0,d-s));
+  return {startMs:Math.round(a*1000), endMs:Math.round(Math.min(d,a+s)*1000)};
+}
+function nativePlan(){
+  var p=R.plan, segs=[];
+  p.segments.forEach(function(s,i){ var c=R.clips[s.clip]; if(!c) return; var t=trim(c,+s.seconds||3);
+    segs.push({id:c.id,startMs:t.startMs,endMs:t.endMs,hook:i===0?p.hook:'',text:i===0&&p.hook?'':s.text,mute:!p.keepAudio}); });
+  var last=R.clips[p.segments[p.segments.length-1].clip], ed=Math.max(0.5,last.dur), es=Math.min(2.5,ed);
+  return {look:p.look,segments:segs,end:{id:last.id,startMs:Math.round((ed-es)*1000),endMs:Math.round(ed*1000),cta:p.cta,contact:R.contact.trim()}};
+}
+function renderReel(){
+  if(!canEdit()||!R.plan||R.busy) return;
+  R.busy='render'; R.progress=0; R.err=''; R.done=null; render();
+  try{ NB.makeReel(JSON.stringify(nativePlan())); }catch(e){ R.busy=''; R.err=String(e.message||e); render(); }
+}
+function copyCaption(){ var t=R.plan?R.plan.caption:''; if(NB&&NB.copyText){ NB.copyText(t); return; } try{ navigator.clipboard.writeText(t).then(function(){toast('کپی شد')}); }catch(e){} }
+window.onNative=function(ev, json){
+  var d={}; try{ d=JSON.parse(json); }catch(e){}
+  if(ev==='picked'){
+    var add=(d.clips||[]).filter(function(c){return c&&c.id}).map(function(c){return {id:String(c.id),dur:+c.dur||1,thumb:/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.thumb||'')?c.thumb:'',label:''}});
+    R.clips=R.clips.concat(add).slice(0,12); R.plan=null; R.done=null;
+    if((d.asked||0)>add.length) toast('بعضی فایل‌ها خوانده نشدند');
+    if(S.tab==='content') render();
+  } else if(ev==='progress'){
+    R.progress=Math.max(0,Math.min(100,+d.p||0)); var b=$('#rprog'), t=$('#rptxt');
+    if(b) b.style.width=R.progress+'%'; if(t) t.textContent='در حال ساخت ویدیو… '+fa(R.progress)+'٪ (صفحه را نبندید)';
+  } else if(ev==='done'){
+    R.busy='';
+    if(d.ok){ R.done={saved:!!d.saved,mb:+d.mb||0}; toast('ویدیو آماده شد'); }
+    else R.err='ساخت ویدیو انجام نشد: '+(d.error||'خطای نامشخص')+'. کلیپ‌ها را دوباره انتخاب کنید یا کلیپ کمتری بگذارید.';
+    if(S.tab==='content') render();
+  }
+};
+
+// --- ایده‌ها ---
+function viewIdeas(){
+  var P=CONTENT.pillars, h='<div class="subtabs small">'+['همه'].concat(P.slice(1).map(function(p){return p.t})).map(function(t,i){return '<button class="'+(R.pillar===i?'on':'')+'" onclick="R.pillar='+i+';render()">'+esc(t)+'</button>'}).join('')+'</div>';
+  if(R.pillar){ var p=P[R.pillar]; h+='<div class="card goal"><b>'+esc(p.t)+'</b> · سهم از پست‌ها: '+esc(p.share)+'<div class="muted">جواب به ترس مشتری: '+esc(p.why)+'</div></div>'; }
+  CONTENT.ideas.filter(function(x){return !R.pillar||x.p===R.pillar}).forEach(function(x){
+    h+='<div class="card learn" role="button" tabindex="0" onclick="openIdea('+x.n+')"><div class="row"><b class="grow">'+fa(x.n)+'. '+esc(x.t)+'</b><span class="chip">'+esc(x.f)+'</span></div><div class="muted" style="margin-top:4px">قلاب: '+esc(x.h)+'</div></div>';
+  });
+  return h;
+}
+function openIdea(n){
+  var x=CONTENT.ideas.find(function(i){return i.n===n}); if(!x) return; var p=CONTENT.pillars[x.p];
+  showModal('<div class="sheet"><div class="muted">ایده '+fa(x.n)+' · '+esc(p.t)+' · '+esc(x.f)+'</div><h2 style="margin:6px 0 10px">'+esc(x.t)+'</h2>'+
+    '<div class="sect">قلاب پیشنهادی</div><div>'+esc(x.h)+'</div>'+
+    '<div class="sect">چه شات‌هایی بگیرید</div><ol style="margin:4px 0;padding-right:20px">'+p.shots.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol>'+
+    '<div class="muted">هر شات ۵ تا ۸ ثانیه، گوشی عمودی، چراغ یخچال روشن.</div>'+
+    (x.f.indexOf('ریلز')>=0?'<button class="btn full" onclick="ideaToReel('+x.n+')">🎬 ساخت این ریلز با ادیتور</button>':'<div class="muted" style="margin-top:10px">این ایده کاروسل یا استوری است؛ ۵ تا ۱۰ عکس با اندازه ۴:۵ بگیرید (بخش راهنما ← عکاسی).</div>')+
+    '<button class="btn sec full" onclick="closeModal()">بستن</button></div>');
+}
+function ideaToReel(n){
+  var x=CONTENT.ideas.find(function(i){return i.n===n}); closeModal();
+  R.prompt='ایده: '+x.t+'\nقلاب: '+x.h.replace(/[«»]/g,'')+'\n'; R.plan=null; R.sub='reel'; render(); window.scrollTo(0,0);
+  toast('ایده در ادیتور نوشته شد؛ کلیپ‌ها را انتخاب کنید');
+}
+
+// --- برنامه هفته ---
+function viewPlanWeek(){
+  var h='<div class="card"><h2>هدف هر هفته</h2><div>۳ ریلز + ۲ کاروسل + هر روز ۳ تا ۵ استوری</div><div class="muted">هفته اول سخت بود؟ با ۲ ریلز و ۱ کاروسل شروع کنید.</div></div>';
+  h+='<div class="card"><h2>روال هفتگی</h2><table>'+CONTENT.routine.map(function(r){return '<tr><td style="white-space:nowrap"><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table></div>';
+  var names=['ریلز ۱ (سه‌شنبه)','کاروسل ۱ (چهارشنبه)','ریلز ۲ (پنج‌شنبه)','جمعه'];
+  CONTENT.cal.forEach(function(w,i){
+    h+='<div class="card"><h2>هفته '+fa(i+1)+'</h2>'+w.map(function(n,j){var x=CONTENT.ideas[n-1]; return '<div class="task" role="button" tabindex="0" onclick="openIdea('+n+')"><div class="dot">'+fa(j+1)+'</div><div class="grow"><div class="tt">'+esc(x.t)+'</div><div class="tg">'+names[j]+' · '+esc(x.f)+'</div></div></div>'}).join('')+'</div>';
+  });
+  h+='<div class="card muted">از هفته پنجم، ایده‌ها را خودتان از سؤال مشتری‌ها و آمار پیج انتخاب کنید (راهنما ← تحقیق).</div>';
+  return h;
+}
+
+// --- راهنما ---
+function viewGuide(){
+  return CONTENT.guide.map(function(g,i){ var o=R.guide===i;
+    return '<div class="card'+(o?'':' learn')+'" role="button" tabindex="0" onclick="R.guide='+(o?-1:i)+';render()"><div class="row"><b class="grow">'+esc(g.t)+'</b><span class="muted">'+(o?'▲':'▼')+'</span></div>'+(o?'<div class="lesson" style="margin-top:8px">'+esc(g.b)+'</div>':'')+'</div>'; }).join('');
+}
+
+// --- چک‌لیست ---
+function ckKey(k){ return 'ck_'+k+'_'+weekStart(today()); }
+function viewChecks(){
+  return [['publish','قبل از انتشار هر پست'],['shoot','روز فیلمبرداری']].map(function(k){
+    var st=readJSON(ckKey(k[0]),{},function(v){return v&&typeof v==='object'});
+    return '<div class="card"><h2>'+k[1]+'</h2>'+CONTENT.checks[k[0]].map(function(t,i){var on=!!st[i];
+      return '<div class="task" role="button" tabindex="0" onclick="tick(\''+k[0]+'\','+i+')"><div class="dot'+(on?' done':'')+'">'+(on?'✓':'')+'</div><div class="grow">'+esc(t)+'</div></div>'}).join('')+
+      '<button class="btn ghost" onclick="localStorage.removeItem(\''+ckKey(k[0])+'\');render()">پاک کردن تیک‌ها</button></div>';
+  }).join('');
+}
+function tick(k,i){ var st=readJSON(ckKey(k),{},function(v){return v&&typeof v==='object'}); st[i]=!st[i]; localStorage.setItem(ckKey(k),JSON.stringify(st)); render(); }
+
 // ---------- مودال و رندر ----------
 function showModal(h){ closeModal(); var m=document.createElement('div'); m.className='modal'; m.id='modal'; m.innerHTML=h; m.onclick=function(e){ if(e.target===m) closeModal(); }; document.body.appendChild(m); }
 function closeModal(){ var m=$('#modal'); if(m) m.remove(); }
 function go(t){ S.tab=t; render(); window.scrollTo(0,0); }
-var TABS_ADMIN=[['dash','📊','داشبورد'],['reports','📝','گزارش‌ها'],['learn','🎓','آموزش'],['tasks','📋','کارها'],['team','👥','تیم'],['me','⚙️','حساب']];
-var TABS_EMP=[['today','✅','امروز'],['learn','🎓','آموزش'],['reports','📝','گزارش‌ها'],['me','⚙️','حساب']];
-var VIEWS={dash:viewDash,reports:viewReports,tasks:viewTasks,team:viewTeam,me:viewMe,today:viewToday,learn:viewLearn};
+var TABS_ADMIN=[['dash','📊','داشبورد'],['reports','📝','گزارش‌ها'],['learn','🎓','آموزش'],['content','🎬','محتوا'],['tasks','📋','کارها'],['team','👥','تیم'],['me','⚙️','حساب']];
+var TABS_EMP=[['today','✅','امروز'],['learn','🎓','آموزش'],['content','🎬','محتوا'],['reports','📝','گزارش‌ها'],['me','⚙️','حساب']];
+var VIEWS={dash:viewDash,reports:viewReports,tasks:viewTasks,team:viewTeam,me:viewMe,today:viewToday,learn:viewLearn,content:viewContent};
 
 // اگر کش ذخیره‌شده خراب باشد و نمایش را بشکند، کش کنار گذاشته می‌شود (صف گزارش‌ها دست نمی‌خورد)
 async function render(){
@@ -674,7 +848,7 @@ async function renderView(){
 window.onBack=function(){ if($('#modal')){closeModal();return true} if(S.data&&S.tab){var t=(isAdmin()?TABS_ADMIN:TABS_EMP)[0][0]; if(S.tab!==t){go(t);return true}} return false; };
 render();
 if(S.token) sync(true);
-setInterval(function(){ if(S.token && !$('#modal')) sync(true); }, 120000);
+setInterval(function(){ if(S.token && !$('#modal') && S.tab!=='content') sync(true); }, 120000); // در بخش محتوا، نوشتن پرامپت با رندر دوباره قطع نشود
 document.addEventListener('keydown',function(e){ var t=e.target; if((e.key==='Enter'||e.key===' ') && t && t.getAttribute && t.getAttribute('role')==='button'){ e.preventDefault(); t.click(); } });
 window.addEventListener('storage',function(e){ if(e.key==='outbox'){ S.outbox=loadOutbox(); if(S.token) render(); } });
 document.addEventListener('visibilitychange',function(){ if(!document.hidden && S.token) sync(true); });

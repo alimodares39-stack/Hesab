@@ -17,10 +17,29 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
+import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
+import android.os.Build;
+import android.provider.MediaStore;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private static final int PICK_VIDEOS = 41;
+    // کلیپ‌های انتخاب‌شده برای ادیتور (فقط در همین اجرای اپ؛ اجازه خواندنشان با بسته شدن اپ تمام می‌شود)
+    private final Map<String, Uri> clips = new HashMap<>();
+    private ReelMaker reelMaker;
+    private File lastReel;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -69,6 +88,64 @@ public class MainActivity extends Activity {
         else web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
+    private void toJs(String event, JSONObject data) {
+        String js = "window.onNative&&window.onNative(" + JSONObject.quote(event) + "," + JSONObject.quote(data.toString()) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != PICK_VIDEOS) return;
+        final java.util.List<Uri> picked = new java.util.ArrayList<>();
+        if (res == RESULT_OK && data != null) {
+            if (data.getClipData() != null) for (int i = 0; i < data.getClipData().getItemCount() && i < 12; i++) picked.add(data.getClipData().getItemAt(i).getUri());
+            else if (data.getData() != null) picked.add(data.getData());
+        }
+        new Thread(() -> {
+            JSONArray arr = new JSONArray();
+            for (Uri u : picked) {
+                MediaMetadataRetriever r = new MediaMetadataRetriever();
+                try {
+                    r.setDataSource(this, u);
+                    long dur = Long.parseLong(r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
+                    Bitmap f = r.getFrameAtTime(Math.min(1_000_000L, dur * 500L), MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                    String thumb = "";
+                    if (f != null) {
+                        int tw = 240, th = Math.max(1, Math.round(240f * f.getHeight() / f.getWidth()));
+                        Bitmap sm = Bitmap.createScaledBitmap(f, tw, th, true);
+                        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                        sm.compress(Bitmap.CompressFormat.JPEG, 70, bo);
+                        thumb = "data:image/jpeg;base64," + Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
+                    }
+                    String id = "c" + Long.toString(System.nanoTime(), 36);
+                    synchronized (clips) { clips.put(id, u); }
+                    arr.put(new JSONObject().put("id", id).put("dur", dur / 1000.0).put("thumb", thumb));
+                } catch (Exception e) { /* فایل خراب یا غیرویدیو */ }
+                finally { try { r.release(); } catch (Exception e) { } }
+            }
+            try { toJs("picked", new JSONObject().put("clips", arr).put("asked", picked.size())); } catch (Exception e) { }
+        }).start();
+    }
+
+    private void saveToGallery(File f) throws Exception {
+        if (Build.VERSION.SDK_INT < 29) return; // نسخه‌های قدیمی: فقط اشتراک‌گذاری
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Video.Media.DISPLAY_NAME, f.getName());
+        v.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+        v.put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/AM Reels");
+        v.put(MediaStore.Video.Media.IS_PENDING, 1);
+        Uri u = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+        if (u == null) throw new Exception("گالری در دسترس نیست");
+        try (InputStream in = new FileInputStream(f); OutputStream out = getContentResolver().openOutputStream(u)) {
+            byte[] buf = new byte[65536]; int n; while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+        }
+        v.clear(); v.put(MediaStore.Video.Media.IS_PENDING, 0);
+        getContentResolver().update(u, v, null, null);
+    }
+
+    private Uri reelUri() { return androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".files", lastReel); }
+
     @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); web.saveState(o); }
 
     @Override
@@ -77,6 +154,79 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        @JavascriptInterface
+        public boolean canEdit() { return Build.VERSION.SDK_INT >= 24; }
+
+        @JavascriptInterface
+        public void pickVideos() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_GET_CONTENT).setType("video/*").addCategory(Intent.CATEGORY_OPENABLE)
+                        .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                try { startActivityForResult(Intent.createChooser(i, "انتخاب کلیپ‌ها"), PICK_VIDEOS); }
+                catch (Exception e) { Toast.makeText(MainActivity.this, "برنامه گالری پیدا نشد", Toast.LENGTH_LONG).show(); }
+            });
+        }
+
+        @JavascriptInterface
+        public void makeReel(String planJson) {
+            runOnUiThread(() -> {
+                try {
+                    if (reelMaker == null) reelMaker = new ReelMaker(MainActivity.this);
+                    File dir = new File(getCacheDir(), "share"); dir.mkdirs();
+                    File[] old = dir.listFiles();
+                    if (old != null) for (File o : old) if (o.getName().startsWith("reel-") && System.currentTimeMillis() - o.lastModified() > 2L * 86400000L) o.delete();
+                    File out = new File(dir, "reel-" + System.currentTimeMillis() + ".mp4");
+                    Map<String, Uri> snap; synchronized (clips) { snap = new HashMap<>(clips); }
+                    reelMaker.start(new JSONObject(planJson), snap, out, new ReelMaker.Callback() {
+                        @Override public void onProgress(int p) { try { toJs("progress", new JSONObject().put("p", p)); } catch (Exception e) { } }
+                        @Override public void onDone(File f, String error) {
+                            if (f == null) { try { toJs("done", new JSONObject().put("ok", false).put("error", error)); } catch (Exception e) { } return; }
+                            lastReel = f;
+                            new Thread(() -> {
+                                boolean saved = false;
+                                try { saveToGallery(f); saved = Build.VERSION.SDK_INT >= 29; } catch (Exception e) { }
+                                try { toJs("done", new JSONObject().put("ok", true).put("saved", saved).put("mb", Math.round(f.length() / 104857.6) / 10.0)); } catch (Exception e) { }
+                            }).start();
+                        }
+                    });
+                } catch (Exception e) {
+                    try { toJs("done", new JSONObject().put("ok", false).put("error", String.valueOf(e.getMessage()))); } catch (Exception e2) { }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void cancelReel() { runOnUiThread(() -> { if (reelMaker != null) reelMaker.cancel(); }); }
+
+        @JavascriptInterface
+        public void shareReel(boolean instagram) {
+            runOnUiThread(() -> {
+                if (lastReel == null || !lastReel.exists()) { Toast.makeText(MainActivity.this, "اول ویدیو را بسازید", Toast.LENGTH_LONG).show(); return; }
+                Intent i = new Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, reelUri()).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (instagram) {
+                    try { startActivity(new Intent(i).setPackage("com.instagram.android")); return; } catch (Exception e) { }
+                }
+                startActivity(Intent.createChooser(i, "ارسال ویدیو"));
+            });
+        }
+
+        @JavascriptInterface
+        public void playReel() {
+            runOnUiThread(() -> {
+                if (lastReel == null || !lastReel.exists()) return;
+                try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(reelUri(), "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)); }
+                catch (Exception e) { Toast.makeText(MainActivity.this, "پخش‌کننده ویدیو پیدا نشد", Toast.LENGTH_LONG).show(); }
+            });
+        }
+
+        @JavascriptInterface
+        public void copyText(String t) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("caption", t)); Toast.makeText(MainActivity.this, "کپی شد", Toast.LENGTH_SHORT).show(); }
+            });
+        }
+
         // ذخیره فایل CSV گزارش در پوشه دانلودهای اپ و باز کردن پنجره اشتراک
         @JavascriptInterface
         public void shareFile(String name, String base64) {

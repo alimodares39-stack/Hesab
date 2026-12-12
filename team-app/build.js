@@ -3,7 +3,9 @@
 const fs = require('fs'), path = require('path');
 const root = __dirname;
 const font = fs.readFileSync(path.join(root, '..', 'vazirmatn.woff2')).toString('base64');
-const html = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace('__FONT__', font);
+const content = JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, 'web', 'content.json'), 'utf8'))).replace(/</g, '\\u003c');
+const appSrc = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace('__CONTENT__', () => content);
+const html = appSrc.replace('__FONT__', font);
 const rawServer = (process.argv[2] || process.env.TEAM_SERVER_URL || '').trim();
 let server = '';
 if (rawServer) {
@@ -21,7 +23,7 @@ const src = fs.readFileSync(path.join(root, 'worker', 'src.js'), 'utf8').replace
   return 'JSON.parse([\n' + parts.join(',\n') + '\n].join(\'\'))';
 });
 // نسخه سرور بدون فونت جاسازی‌شده (کوچک‌تر) و در خطوط کوتاه، تا کپی/پیست در ویرایشگر Cloudflare ناقص نشود
-const webHtml = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace(/@font-face\{[^}]*\}\n?/, '');
+const webHtml = appSrc.replace(/@font-face\{[^}]*\}\n?/, '');
 const chunks = [];
 for (let i = 0; i < webHtml.length; i += 120) chunks.push(JSON.stringify(webHtml.slice(i, i + 120)));
 const htmlExpr = '[\n' + chunks.join(',\n') + '\n].join(\'\')';
