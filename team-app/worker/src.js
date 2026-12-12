@@ -26,6 +26,13 @@ async function seedLessons(db) {
       return db.prepare('INSERT OR IGNORE INTO lessons (id,area,topic,title,body,exercise,metric,sort,active) VALUES (?,?,?,?,?,?,?,?,1)').bind(l.id, l.area, l.topic, l.title, l.body, l.exercise, l.metric, i + 1); })
       .concat([db.prepare("INSERT OR IGNORE INTO meta (k,v) VALUES ('lessons_v1','1')")]));
   }
+  // نسخه ۲: درس‌های تولید محتوای یخچال (L-31 تا L-40) برای سرورهایی که قبلاً راه افتاده‌اند؛ درس‌های حذف‌شده یا ویرایش‌شده دست نمی‌خورند
+  if (!(await db.prepare("SELECT v FROM meta WHERE k = 'lessons_v2'").first())) {
+    const v2 = LESSONS.filter(l => /^L-(3[1-9]|40)$/.test(l.id));
+    await db.batch(v2.map(l => db.prepare('INSERT INTO lessons (id,area,topic,title,body,exercise,metric,sort,active) SELECT ?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM lessons),1 WHERE NOT EXISTS (SELECT 1 FROM lessons WHERE id = ?)')
+      .bind(l.id, l.area, l.topic, l.title, l.body, l.exercise, l.metric, l.id))
+      .concat([db.prepare("INSERT OR IGNORE INTO meta (k,v) VALUES ('lessons_v2','1')")]));
+  }
   lessonsSeeded = true;
 }
 
