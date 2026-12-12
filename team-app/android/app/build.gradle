@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'ir.team.barnameh'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId "ir.team.barnameh"
         minSdk 24
