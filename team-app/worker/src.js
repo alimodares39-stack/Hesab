@@ -9,7 +9,25 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS tasks (id TEXT PRIMARY KEY, area TEXT, kind TEXT, title TEXT, target TEXT, assignee TEXT DEFAULT '', active INTEGER DEFAULT 1, sort INTEGER DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, user_id TEXT, task_id TEXT, task_title TEXT, area TEXT, date TEXT, status TEXT, value TEXT, note TEXT, admin_comment TEXT DEFAULT '', updated_at INTEGER)`,
   `CREATE INDEX IF NOT EXISTS rep_date ON reports(date)`,
+  `CREATE TABLE IF NOT EXISTS lessons (id TEXT PRIMARY KEY, area TEXT DEFAULT '', topic TEXT DEFAULT 'sales', title TEXT, body TEXT, exercise TEXT, metric TEXT DEFAULT '', sort INTEGER DEFAULT 0, active INTEGER DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
 ];
+
+// درس‌های آموزش روزانه (از lessons.json). گزارش تمرین هر درس در جدول reports با task_id همان شناسه درس (L-…) ثبت می‌شود.
+const LESSONS = __LESSONS__;
+const LESSON_ORDER = ['L-01','L-02','L-03','L-21','L-22','L-23','L-04','L-05','L-06','L-24','L-25','L-26','L-07','L-08','L-09','L-27','L-28','L-29','L-10','L-11','L-12','L-30','L-13','L-14','L-15','L-16','L-17','L-18','L-19','L-20'];
+let lessonsSeeded = false;
+async function seedLessons(db) {
+  if (lessonsSeeded) return;
+  if (!(await db.prepare("SELECT v FROM meta WHERE k = 'lessons_v1'").first())) {
+    const byId = Object.fromEntries(LESSONS.map(l => [l.id, l]));
+    const order = LESSON_ORDER.filter(id => byId[id]).concat(LESSONS.map(l => l.id).filter(id => !LESSON_ORDER.includes(id)));
+    await db.batch(order.map((id, i) => { const l = byId[id];
+      return db.prepare('INSERT OR IGNORE INTO lessons (id,area,topic,title,body,exercise,metric,sort,active) VALUES (?,?,?,?,?,?,?,?,1)').bind(l.id, l.area, l.topic, l.title, l.body, l.exercise, l.metric, i + 1); })
+      .concat([db.prepare("INSERT OR IGNORE INTO meta (k,v) VALUES ('lessons_v1','1')")]));
+  }
+  lessonsSeeded = true;
+}
 
 const SEED_AREAS = [
   ['fridge', 'یخچال و استیل صنعتی'],
@@ -148,15 +166,20 @@ async function handleApi(req, env, path) {
 
   if (path === 'bootstrap') {
     if (admin && !(await db.prepare('SELECT COUNT(*) AS c FROM areas').first()).c) await seed(db); // اگر نمونه‌ها در راه‌اندازی ثبت نشدند
+    await seedLessons(db);
     const from = daysAgo(teheranToday(), 62);
-    const [areas, tasks, users, reports] = await Promise.all([
+    const [areas, tasks, users, reports, lessons, done] = await Promise.all([
       db.prepare('SELECT id,name FROM areas ORDER BY sort, rowid').all(),
       db.prepare('SELECT * FROM tasks ORDER BY sort, rowid').all(),
       admin ? db.prepare('SELECT * FROM users ORDER BY role, created_at').all() : db.prepare('SELECT * FROM users WHERE id = ?').bind(me.id).all(),
       admin ? db.prepare('SELECT * FROM reports WHERE date >= ? ORDER BY date DESC, updated_at DESC').bind(from).all()
             : db.prepare('SELECT * FROM reports WHERE date >= ? AND user_id = ? ORDER BY date DESC, updated_at DESC').bind(from, me.id).all(),
+      db.prepare(admin ? 'SELECT * FROM lessons ORDER BY sort, rowid' : 'SELECT * FROM lessons WHERE active = 1 ORDER BY sort, rowid').all(),
+      // درس‌هایی که کامل شده‌اند (همه زمان‌ها، نه فقط ۶۲ روز اخیر)
+      admin ? db.prepare("SELECT user_id, task_id, MAX(date) AS date FROM reports WHERE task_id LIKE 'L-%' AND status = 'done' GROUP BY user_id, task_id").all()
+            : db.prepare("SELECT user_id, task_id, MAX(date) AS date FROM reports WHERE task_id LIKE 'L-%' AND status = 'done' AND user_id = ? GROUP BY task_id").bind(me.id).all(),
     ]);
-    return json({ user: pubUser(me), areas: areas.results, tasks: tasks.results, users: users.results.map(pubUser), reports: reports.results });
+    return json({ user: pubUser(me), areas: areas.results, tasks: tasks.results, users: users.results.map(pubUser), reports: reports.results, lessons: lessons.results, lessonsDone: done.results });
   }
 
   if (path === 'report') {
@@ -204,6 +227,16 @@ async function handleApi(req, env, path) {
     await db.prepare(`INSERT INTO tasks (id,area,kind,title,target,assignee,active,sort) VALUES (?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM tasks))
       ON CONFLICT(id) DO UPDATE SET area=excluded.area, kind=excluded.kind, title=excluded.title, target=excluded.target, assignee=excluded.assignee, active=excluded.active`)
       .bind(id, str(body.area, 40), kind, str(body.title, 300), str(body.target, 1000), str(body.assignee, 40), body.active ? 1 : 0).run();
+    return json({ ok: true });
+  }
+  if (path === 'lesson') {
+    const id = str(body.id, 40);
+    if (!okId(id) || !okId(body.area, true)) return err('شناسه نامعتبر');
+    if (body.delete) { await db.prepare('DELETE FROM lessons WHERE id = ?').bind(id).run(); return json({ ok: true }); }
+    const topic = ['sales', 'marketing', 'service'].includes(body.topic) ? body.topic : 'sales';
+    await db.prepare(`INSERT INTO lessons (id,area,topic,title,body,exercise,metric,sort,active) VALUES (?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM lessons),?)
+      ON CONFLICT(id) DO UPDATE SET area=excluded.area, topic=excluded.topic, title=excluded.title, body=excluded.body, exercise=excluded.exercise, metric=excluded.metric, active=excluded.active`)
+      .bind(id, str(body.area, 40), topic, str(body.title, 300), str(body.body, 8000), str(body.exercise, 3000), str(body.metric, 200), body.active ? 1 : 0).run();
     return json({ ok: true });
   }
   if (path === 'area') {

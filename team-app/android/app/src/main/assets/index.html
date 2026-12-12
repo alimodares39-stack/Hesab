@@ -46,6 +46,9 @@ textarea{min-height:70px;resize:vertical}
 .chip.done{background:#0f2a18;color:var(--ok)}.chip.partial{background:#2d2208;color:var(--warn)}.chip.problem{background:#2a1212;color:var(--bad)}
 .goal{background:linear-gradient(135deg,#1c1d20,#2e3036);border-color:#3a3c42;color:#fff}
 .goal .muted{color:#c7cad1}
+.lesson{white-space:pre-line;line-height:1.9;font-size:15px}
+.card.ex{border-color:#3a3c42;background:linear-gradient(180deg,#17181b,#141414)}
+.card.learn{cursor:pointer;border-color:#3a3c42}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
 .stat b{display:block;font-size:22px}
@@ -287,6 +290,10 @@ function viewToday(){
     '<div style="text-align:center"><div style="font-size:26px;font-weight:800">'+fa(doneD)+'/'+fa(daily.length)+'</div><div style="font-size:12px;opacity:.9">کار امروز</div></div></div>';
   goals.forEach(function(g){ var r=reportFor(u.id,g.id,'goal'); h+='<div role="button" tabindex="0" style="margin-top:12px;background:rgba(255,255,255,.15);border-radius:10px;padding:10px;cursor:pointer" onclick="openReport(\''+sid(g.id)+'\')"><div style="font-size:12px;opacity:.85">🎯 هدف این هفته · '+esc(areaName(g.area))+'</div><div style="font-weight:700">'+esc(g.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(g.target)+'</div>'+(r?'<div style="font-size:12px;margin-top:4px">آخرین گزارش: '+esc(STATUS[r.status]||r.status)+(r.value?' · عدد: '+esc(fa(r.value)):'')+'</div>':'')+'</div>'; });
   h+='</div>';
+  var tl=todayLesson(u);
+  if(tl){ var tr0=lessonReport(u.id,tl.l.id,today());
+    h+='<div class="card learn" role="button" tabindex="0" onclick="go(\'learn\')"><div class="row"><div class="grow"><div class="muted">🎓 آموزش امروز · ۱۵ دقیقه</div><div class="tt" style="margin-top:2px">'+esc(tl.l.title)+'</div></div>'+
+      (tr0?'<span class="chip '+esc(tr0.status)+'">'+esc(STATUS[tr0.status]||'')+'</span>':'<span class="chip">شروع ←</span>')+'</div></div>'; }
   h+=taskCard('کارهای روزانه', daily, 'daily');
   h+=taskCard('کارهای این هفته (تا پنج‌شنبه)', weekly, 'weekly');
   h+='<button class="btn sec full" onclick="openReport(null)">+ گزارش کار دیگر</button>';
@@ -369,7 +376,7 @@ function viewReports(){
 function dateOpts(sel){ var h='', d=today(); for(var i=0;i<45;i++){ var x=addDays(d,-i); h+='<option value="'+x+'"'+(x===sel?' selected':'')+'>'+jday(x)+'</option>'; } return h; }
 function repItem(r, admin){
   return '<div class="rep"><div class="row"><div class="grow"><b>'+esc(r.task_title)+'</b> <span class="chip '+esc(r.status)+'">'+esc(STATUS[r.status]||r.status)+'</span>'+(r.value?'<span class="chip">عدد: '+esc(fa(r.value))+'</span>':'')+(r._pending?'<span class="chip">⏳ در صف ارسال</span>':'')+'</div></div>'+
-    '<div class="muted">'+(admin?esc(userName(r.user_id))+' · ':'')+esc(areaName(r.area))+' · '+jday(r.date)+'</div>'+
+    '<div class="muted">'+(admin?esc(userName(r.user_id))+' · ':'')+(isLesson(r)?'🎓 آموزش':esc(areaName(r.area)))+' · '+jday(r.date)+'</div>'+
     (r.note?'<div style="margin-top:4px;font-size:14px">'+esc(r.note)+'</div>':'')+
     (r.admin_comment?'<div class="cm">💬 مدیر: '+esc(r.admin_comment)+'</div>':'')+
     (admin?'<button class="btn ghost" onclick="openComment(\''+sid(r.id)+'\')">'+(r.admin_comment?'ویرایش نظر':'نوشتن نظر / بازخورد')+'</button>':'')+'</div>';
@@ -394,6 +401,128 @@ function exportCsv(){
   var a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download='gozaresh-'+to+'.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 
+// ---------- آموزش روزانه ----------
+// هر روز یک درس ۱۵ دقیقه‌ای: ۵ دقیقه خواندن + ۱۰ دقیقه تمرین عملی، و گزارش تمرین مثل بقیه گزارش‌ها (task_id = شناسه درس)
+var TOPIC={sales:'فروش',marketing:'بازاریابی',service:'خدمات مشتری'};
+function isLesson(r){ return r && typeof r.task_id==='string' && r.task_id.indexOf('L-')===0; }
+function lessonsFor(u){ var ar=(u.areas||'').split(',').filter(Boolean); return (S.data.lessons||[]).filter(function(l){ return l.active && (!l.area || ar.indexOf(l.area)>=0); }); }
+// همه گزارش‌های آموزشی این کاربر، با نسخه‌های در صف
+function lessonReports(uidv){ return withPending(S.data.reports).filter(function(r){ return r.user_id===uidv && isLesson(r); }); }
+function lessonReport(uidv, lid, date){ return lessonReports(uidv).find(function(r){ return r.task_id===lid && (!date || r.date===date); }); }
+function doneSet(uidv){
+  var d={};
+  (S.data.lessonsDone||[]).forEach(function(x){ if(x.user_id===uidv && (!d[x.task_id] || x.date>d[x.task_id])) d[x.task_id]=x.date; });
+  lessonReports(uidv).forEach(function(r){ if(r.status==='done' && (!d[r.task_id] || r.date>d[r.task_id])) d[r.task_id]=r.date; });
+  return d;
+}
+// درس امروز: اگر امروز گزارشی ثبت شده همان درس، وگرنه اولین درس کامل‌نشده؛ اگر همه کامل شده، درسی که از همه قدیمی‌تر مرور شده
+function todayLesson(u){
+  var ls=lessonsFor(u); if(!ls.length) return null;
+  var d=today(), tr=lessonReports(u.id).filter(function(r){ return r.date===d; }).sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0)})[0];
+  var done=doneSet(u.id), l=tr && ls.find(function(x){return x.id===tr.task_id});
+  var review=false;
+  if(!l) l=ls.find(function(x){ return !done[x.id]; });
+  if(!l){ review=true; l=ls.slice().sort(function(a,b){ return done[a.id]<done[b.id]?-1:done[a.id]>done[b.id]?1:0; })[0]; }
+  return { l:l, idx:ls.indexOf(l)+1, total:ls.length, done:ls.filter(function(x){return done[x.id]}).length, review:review };
+}
+function viewLearn(){ return isAdmin()?viewLearnAdmin():viewLearnEmp(); }
+function viewLearnEmp(){
+  var u=me(), tl=todayLesson(u);
+  if(!tl) return '<div class="card muted">هنوز درسی برای حوزه شما تعریف نشده.</div>';
+  var l=tl.l, r=lessonReport(u.id,l.id,today()), pct=Math.round(tl.done*100/tl.total);
+  var h='<div class="card goal"><div class="row"><div class="grow"><div class="muted">🎓 آموزش امروز · ۱۵ دقیقه'+(tl.review?' · مرور':'')+'</div><div style="font-size:19px;font-weight:800;margin-top:4px">'+esc(l.title)+'</div>'+
+    '<div style="margin-top:6px"><span class="chip">'+esc(TOPIC[l.topic]||'')+'</span>'+(l.area?'<span class="chip">'+esc(areaName(l.area))+'</span>':'')+'</div></div>'+
+    '<div style="text-align:center"><div style="font-size:22px;font-weight:800">'+fa(tl.done)+'/'+fa(tl.total)+'</div><div class="muted" style="font-size:12px">درس کامل‌شده</div></div></div><div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div></div>';
+  h+='<div class="card"><h2>📖 درس (۵ دقیقه)</h2><div class="lesson">'+esc(l.body)+'</div></div>';
+  h+='<div class="card ex"><h2>🛠 تمرین عملی امروز (۱۰ دقیقه)</h2><div class="lesson">'+esc(l.exercise)+'</div>'+
+    (l.metric?'<div class="muted" style="margin-top:8px">عدد گزارش: '+esc(l.metric)+'</div>':'')+
+    (r?'<div class="rep" style="margin-top:10px"><span class="chip '+esc(r.status)+'">'+esc(STATUS[r.status]||'')+'</span>'+(r.value?'<span class="chip">عدد: '+esc(fa(r.value))+'</span>':'')+(r._pending?'<span class="chip">⏳ در صف ارسال</span>':'')+(r.note?'<div style="margin-top:4px;font-size:14px">'+esc(r.note)+'</div>':'')+(r.admin_comment?'<div class="cm">💬 مدیر: '+esc(r.admin_comment)+'</div>':'')+'</div>':'')+
+    '<button class="btn full" onclick="openLesson(\''+sid(l.id)+'\')">'+(r?'ویرایش گزارش تمرین':'ثبت گزارش تمرین')+'</button></div>';
+  // فهرست دوره
+  var done=doneSet(u.id), fb={};
+  lessonReports(u.id).forEach(function(x){ if(x.admin_comment && !fb[x.task_id]) fb[x.task_id]=1; });
+  h+='<div class="card"><h2>دوره آموزشی من</h2>';
+  lessonsFor(u).forEach(function(x,i){
+    h+='<div class="task" role="button" tabindex="0" onclick="readLesson(\''+sid(x.id)+'\')"><div class="dot '+(done[x.id]?'done':'')+'">'+(done[x.id]?'✓':fa(i+1))+'</div><div class="grow"><div class="tt">'+esc(x.title)+(x.id===l.id?' <span class="chip">امروز</span>':'')+'</div><div class="tg">'+esc(TOPIC[x.topic]||'')+(done[x.id]?' · انجام شد '+jdate(done[x.id],{day:'numeric',month:'long'}):'')+(fb[x.id]?' · 💬 نظر مدیر':'')+'</div></div></div>';
+  });
+  return h+'</div>';
+}
+// خواندن هر درس (مرور)؛ گزارش فقط برای درس امروز
+function readLesson(id){
+  var l=(S.data.lessons||[]).find(function(x){return x.id===id}); if(!l) return;
+  var u=me(), tl=todayLesson(u), rs=lessonReports(u.id).filter(function(r){return r.task_id===id});
+  var h='<div class="sheet"><div class="row"><h2 class="grow" style="margin:0">'+esc(l.title)+'</h2><button class="btn ghost" onclick="closeModal()">بستن</button></div>'+
+    '<div class="lesson" style="margin-top:10px">'+esc(l.body)+'</div><div class="sect">🛠 تمرین</div><div class="lesson">'+esc(l.exercise)+'</div>';
+  rs.slice(0,3).forEach(function(r){ h+=repItem(r,false); });
+  if(tl && tl.l.id===id) h+='<button class="btn full" onclick="openLesson(\''+sid(id)+'\')">ثبت گزارش تمرین</button>';
+  showModal(h+'</div>');
+}
+function openLesson(id){
+  var l=(S.data.lessons||[]).find(function(x){return x.id===id}); if(!l) return;
+  var u=me(), r=lessonReport(u.id,id,today()), st=r?r.status:'done';
+  var h='<div class="sheet"><div class="row"><h2 class="grow" style="margin:0">گزارش تمرین</h2><button class="btn ghost" onclick="closeModal()">بستن</button></div><div class="muted" style="margin-top:6px">🎓 '+esc(l.title)+'</div>';
+  h+='<label>وضعیت</label><div class="seg" id="rst">'+['done','partial','problem'].map(function(k){return '<button class="'+k+(k===st?' on':'')+'" data-k="'+k+'" onclick="pickSt(this)">'+(k==='problem'?'سؤال یا مشکل دارم':STATUS[k])+'</button>'}).join('')+'</div>';
+  h+='<label>'+esc(l.metric||'نتیجه (عدد)')+'</label><input id="rval" inputmode="numeric" value="'+esc(r&&r.value?r.value:'')+'">';
+  h+='<label>چه کار کردی، نتیجه چه شد و چه یاد گرفتی؟</label><textarea id="rnote" rows="5">'+esc(r?r.note:'')+'</textarea>';
+  h+='<button class="btn full" onclick="sendLesson(\''+sid(id)+'\','+(r?'\''+sid(r.id)+'\'':'null')+')">ثبت گزارش</button></div>';
+  showModal(h);
+}
+function sendLesson(id, existingId){
+  var l=(S.data.lessons||[]).find(function(x){return x.id===id});
+  if(!l){ toast('این درس را مدیر حذف کرده است.'); return; }
+  var note=$('#rnote').value.trim(), st=$('#rst .on').dataset.k;
+  if(st==='done' && note.length<10){ toast('در چند جمله بنویسید چه کار کردید و نتیجه چه شد'); return; }
+  var day=today(), ex=existingId && lessonReport(me().id,id,day);
+  var b={ id:(ex&&ex.id)||uid(), user_id:me().id, task_id:id, task_title:'آموزش: '+l.title, area:l.area||'', date:day, status:st, value:en($('#rval').value.trim()), note:note, updated_at:Date.now() };
+  var i=S.data.reports.findIndex(function(x){return x.id===b.id});
+  if(i>=0) b.admin_comment=S.data.reports[i].admin_comment, S.data.reports[i]=b; else S.data.reports.unshift(b);
+  try{ queue('report', b); }catch(e){ toast('ذخیره گزارش روی گوشی ممکن نشد (حافظه پر است). دوباره تلاش کنید.'); return; }
+  save(); closeModal(); render(); toast(st==='done'?'آفرین! تمرین امروز ثبت شد':'گزارش ثبت شد');
+  sync(true);
+}
+// مدیر: پیشرفت هم‌تیمی‌ها، گزارش‌های تمرین و ویرایش درس‌ها
+function viewLearnAdmin(){
+  var d=today(), emps=S.data.users.filter(function(u){return u.role!=='admin'&&u.active});
+  var h='<div class="card"><h2>🎓 پیشرفت آموزش هم‌تیمی‌ها</h2>';
+  if(!emps.length) h+='<div class="muted">هنوز هم‌تیمی‌ای ندارید.</div>';
+  else { h+='<table><tr><th>نام</th><th>امروز</th><th>پیشرفت دوره</th><th>آخرین تمرین</th></tr>';
+    emps.forEach(function(u){
+      var ls=lessonsFor(u), done=doneSet(u.id), n=ls.filter(function(x){return done[x.id]}).length, pct=ls.length?Math.round(n*100/ls.length):0;
+      var rs=lessonReports(u.id), t=rs.find(function(r){return r.date===d}), last=rs[0];
+      h+='<tr><td><b>'+esc(u.name)+'</b></td><td>'+(t?'<span class="chip '+esc(t.status)+'">'+esc(STATUS[t.status]||'')+'</span>':'<span class="chip">—</span>')+'</td><td>'+fa(n)+'/'+fa(ls.length)+'<div class="bar"><i style="width:'+pct+'%"></i></div></td><td>'+(last?jdate(last.date,{day:'numeric',month:'long'}):'—')+'</td></tr>';
+    }); h+='</table>'; }
+  h+='</div>';
+  var recent=withPending(S.data.reports).filter(isLesson).slice(0,20);
+  h+='<div class="card"><h2>گزارش‌های تمرین (برای بازخورد)</h2>'+(recent.length?recent.map(function(r){return repItem(r,true)}).join(''):'<div class="muted">هنوز گزارش تمرینی نیامده.</div>')+'</div>';
+  h+='<button class="btn full" style="margin:0 0 12px" onclick="editLesson(null)">+ درس جدید</button><div class="card"><h2>درس‌ها (به همین ترتیب، هر روز یکی)</h2>';
+  (S.data.lessons||[]).forEach(function(l,i){
+    h+='<div class="task" role="button" tabindex="0" onclick="editLesson(\''+sid(l.id)+'\')" style="'+(l.active?'':'opacity:.45')+'"><div class="dot">'+fa(i+1)+'</div><div class="grow"><div class="tt">'+esc(l.title)+'</div><div class="tg">'+esc(TOPIC[l.topic]||'')+' · '+(l.area?esc(areaName(l.area)):'همه حوزه‌ها')+(l.active?'':' · غیرفعال')+'</div></div></div>';
+  });
+  return h+'</div>';
+}
+function editLesson(id){
+  var l=id?(S.data.lessons||[]).find(function(x){return x.id===id}):{area:'',topic:'sales',title:'',body:'',exercise:'',metric:'',active:1};
+  if(!l) return;
+  showModal('<div class="sheet"><h2>'+(id?'ویرایش درس':'درس جدید')+'</h2>'+
+    '<label>عنوان</label><input id="ltitle" value="'+esc(l.title)+'">'+
+    '<label>موضوع</label><select id="ltopic">'+Object.keys(TOPIC).map(function(k){return '<option value="'+k+'"'+(k===l.topic?' selected':'')+'>'+TOPIC[k]+'</option>'}).join('')+'</select>'+
+    '<label>برای کدام حوزه؟</label><select id="larea"><option value="">همه حوزه‌ها</option>'+S.data.areas.map(function(a){return '<option value="'+a.id+'"'+(a.id===l.area?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select>'+
+    '<label>متن درس (حدود ۵ دقیقه خواندن)</label><textarea id="lbody" rows="10">'+esc(l.body)+'</textarea>'+
+    '<label>تمرین عملی (حدود ۱۰ دقیقه)</label><textarea id="lex" rows="4">'+esc(l.exercise)+'</textarea>'+
+    '<label>عددی که در گزارش می‌خواهید</label><input id="lmet" value="'+esc(l.metric)+'" placeholder="مثلاً تعداد تماس">'+
+    '<label><input type="checkbox" id="lact" style="width:auto" '+(l.active?'checked':'')+'> فعال</label>'+
+    '<div class="row" style="margin-top:12px"><button class="btn grow" onclick="saveLesson('+(id?'\''+sid(id)+'\'':'null')+')">ذخیره</button>'+(id?'<button class="btn danger" onclick="delLesson(\''+sid(id)+'\')">حذف</button>':'')+'<button class="btn sec" onclick="closeModal()">انصراف</button></div></div>');
+}
+async function saveLesson(id){
+  var b={id:id||'L-'+uid(),title:$('#ltitle').value.trim(),topic:$('#ltopic').value,area:$('#larea').value,body:$('#lbody').value.trim(),exercise:$('#lex').value.trim(),metric:$('#lmet').value.trim(),active:$('#lact').checked?1:0};
+  if(!b.title||!b.body||!b.exercise) return toast('عنوان، متن درس و تمرین لازم است');
+  try{ await api('lesson',b); closeModal(); await sync(true); toast('ذخیره شد'); }catch(e){ toast(e.message); }
+}
+async function delLesson(id){
+  if(!confirm('این درس حذف شود؟ گزارش‌های تمرین قبلی می‌مانند.')) return;
+  try{ await api('lesson',{id:id,delete:true}); closeModal(); await sync(true); }catch(e){ toast(e.message); }
+}
+
 // ---------- پنل مدیر: داشبورد ----------
 function viewDash(){
   var d=today(), ws=weekStart(d), emps=S.data.users.filter(function(u){return u.role!=='admin'&&u.active});
@@ -401,7 +530,8 @@ function viewDash(){
   var tr=S.data.reports.filter(function(r){return r.date===d});
   var h='<div class="card"><h2>امروز، '+jday(d)+'</h2><div class="stats">'+
     stat(tr.length,'گزارش امروز')+stat(emps.filter(function(u){return !tr.some(function(r){return r.user_id===u.id})}).length,'بدون گزارش امروز')+
-    stat(wr.filter(function(r){return r.status==='done'}).length,'انجام‌شده این هفته')+stat(wr.filter(function(r){return r.status==='problem'}).length,'مشکل این هفته')+'</div></div>';
+    stat(wr.filter(function(r){return r.status==='done'}).length,'انجام‌شده این هفته')+stat(wr.filter(function(r){return r.status==='problem'}).length,'مشکل این هفته')+'</div>'+
+    '<div class="muted" style="margin-top:8px;cursor:pointer" role="button" tabindex="0" onclick="go(\'learn\')">🎓 آموزش امروز: '+fa(emps.filter(function(u){return tr.some(function(r){return r.user_id===u.id&&isLesson(r)&&r.status==='done'})}).length)+' از '+fa(emps.length)+' هم‌تیمی تمرین را انجام دادند ←</div></div>';
   h+='<div class="card"><h2>عملکرد هم‌تیمی‌ها (هفته از شنبه '+jdate(ws,{day:'numeric',month:'long'})+')</h2>';
   if(!emps.length) h+='<div class="muted">هنوز هم‌تیمی‌ای اضافه نکرده‌اید. از تب «تیم» هم‌تیمی بسازید.</div>';
   else { h+='<table><tr><th>نام</th><th>امروز</th><th>روزانه امروز</th><th>هفته</th><th>مشکل</th></tr>';
@@ -513,9 +643,9 @@ async function chPass(){
 function showModal(h){ closeModal(); var m=document.createElement('div'); m.className='modal'; m.id='modal'; m.innerHTML=h; m.onclick=function(e){ if(e.target===m) closeModal(); }; document.body.appendChild(m); }
 function closeModal(){ var m=$('#modal'); if(m) m.remove(); }
 function go(t){ S.tab=t; render(); window.scrollTo(0,0); }
-var TABS_ADMIN=[['dash','📊','داشبورد'],['reports','📝','گزارش‌ها'],['tasks','📋','کارها'],['team','👥','تیم'],['me','⚙️','حساب']];
-var TABS_EMP=[['today','✅','امروز'],['reports','📝','گزارش‌های من'],['me','⚙️','حساب']];
-var VIEWS={dash:viewDash,reports:viewReports,tasks:viewTasks,team:viewTeam,me:viewMe,today:viewToday};
+var TABS_ADMIN=[['dash','📊','داشبورد'],['reports','📝','گزارش‌ها'],['learn','🎓','آموزش'],['tasks','📋','کارها'],['team','👥','تیم'],['me','⚙️','حساب']];
+var TABS_EMP=[['today','✅','امروز'],['learn','🎓','آموزش'],['reports','📝','گزارش‌ها'],['me','⚙️','حساب']];
+var VIEWS={dash:viewDash,reports:viewReports,tasks:viewTasks,team:viewTeam,me:viewMe,today:viewToday,learn:viewLearn};
 
 // اگر کش ذخیره‌شده خراب باشد و نمایش را بشکند، کش کنار گذاشته می‌شود (صف گزارش‌ها دست نمی‌خورد)
 async function render(){

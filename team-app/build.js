@@ -13,7 +13,13 @@ if (rawServer) {
     throw new Error('Server URL must be an https origin with no path, query, fragment or credentials: ' + rawServer);
   server = u.origin;
 }
-const src = fs.readFileSync(path.join(root, 'worker', 'src.js'), 'utf8');
+const lessons = JSON.parse(fs.readFileSync(path.join(root, 'worker', 'lessons.json'), 'utf8'));
+const src = fs.readFileSync(path.join(root, 'worker', 'src.js'), 'utf8').replace('__LESSONS__', () => {
+  // در خطوط کوتاه، مثل صفحه وب، تا کپی در ویرایشگر Cloudflare ناقص نشود
+  const j = JSON.stringify(lessons), parts = [];
+  for (let i = 0; i < j.length; i += 120) parts.push(JSON.stringify(j.slice(i, i + 120)));
+  return 'JSON.parse([\n' + parts.join(',\n') + '\n].join(\'\'))';
+});
 // نسخه سرور بدون فونت جاسازی‌شده (کوچک‌تر) و در خطوط کوتاه، تا کپی/پیست در ویرایشگر Cloudflare ناقص نشود
 const webHtml = fs.readFileSync(path.join(root, 'web', 'app.html'), 'utf8').replace(/@font-face\{[^}]*\}\n?/, '');
 const chunks = [];
