@@ -286,7 +286,9 @@ async function handleApi(req, env, path) {
       admin ? db.prepare("SELECT user_id, task_id, MAX(date) AS date FROM reports WHERE task_id LIKE 'L-%' AND status = 'done' GROUP BY user_id, task_id").all()
             : db.prepare("SELECT user_id, task_id, MAX(date) AS date FROM reports WHERE task_id LIKE 'L-%' AND status = 'done' AND user_id = ? GROUP BY task_id").bind(me.id).all(),
     ]);
-    return json({ user: pubUser(me), areas: areas.results, tasks: tasks.results, users: users.results.map(pubUser), reports: reports.results, lessons: lessons.results, lessonsDone: done.results });
+    await acSeed(db, Date.now());
+    const acUnread = (await db.prepare('SELECT COUNT(*) AS c FROM ac_notifs WHERE user_id = ? AND read_at IS NULL').bind(me.id).first()).c;
+    return json({ user: pubUser(me), areas: areas.results, tasks: tasks.results, users: users.results.map(pubUser), reports: reports.results, lessons: lessons.results, lessonsDone: done.results, acUnread });
   }
 
   if (path === 'report') {
@@ -306,6 +308,10 @@ async function handleApi(req, env, path) {
   }
 
   if (path === 'reel-plan') return json(await reelPlan(env, db, me, body));
+
+  // آکادمی هوشمند (درس روز، آزمون، امتیاز، مربی، پنل مدیر): مسیرهای ac/…
+  const acRes = await academyApi(env, db, me, admin, path, body);
+  if (acRes) return acRes;
 
   if (path === 'password') {
     if ((await hashPass(str(body.old, 100), me.salt)) !== me.pass) return err('رمز فعلی اشتباه است.');
@@ -383,14 +389,24 @@ async function handleApi(req, env, path) {
   return err('مسیر نامعتبر', 404);
 }
 
+// __ACADEMY__
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (url.pathname.startsWith('/api/')) {
+      // اگر Cron Trigger تعریف نشده باشد، زمان‌بندی آکادمی با همین درخواست‌ها جلو می‌رود
+      if (env.DB && ctx && ctx.waitUntil) ctx.waitUntil(acMaybeTick(env).catch(() => {}));
       try { return await handleApi(req, env, url.pathname.slice(5)); }
       catch (e) { return err('خطای سرور: ' + (e && e.message || e), 500); }
     }
     return new Response(APP_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+  },
+  // Cron Trigger (پیشنهاد: هر ۱۵ دقیقه، */15 * * * *): انتشار ۸ صبح، یادآوری ۱۸ و ۲۱، پایان مهلت ۲۲، تولید درس
+  async scheduled(event, env, ctx) {
+    const now = typeof env.TEST_NOW === 'function' ? env.TEST_NOW() : (event && event.scheduledTime) || Date.now();
+    try { await acTick(env, now); }
+    catch (e) { if (env.DB) await acLog(env.DB, 'error', 'cron', 'اجرای زمان‌بندی ناموفق: ' + (e && e.message || e), '', now); throw e; }
   },
 };
