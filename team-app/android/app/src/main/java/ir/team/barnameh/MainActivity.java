@@ -85,7 +85,7 @@ public class MainActivity extends Activity {
             }
         });
         if (b != null) web.restoreState(b);
-        else web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        else web.loadUrl("https://appassets.androidplatform.net/assets/index.html" + ("learn".equals(getIntent().getStringExtra("tab")) ? "#learn" : ""));
     }
 
     private void toJs(String event, JSONObject data) {
@@ -153,7 +153,31 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.onBack?window.onBack():false", v -> { if (!"true".equals(v)) MainActivity.super.onBackPressed(); });
     }
 
+    // درخواست اجازه اعلان (اندروید ۱۳ به بعد) فقط یک بار و پس از ورود
+    private void askNotifPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            android.content.SharedPreferences p = getSharedPreferences("push", MODE_PRIVATE);
+            if (!p.getBoolean("asked", false)) { p.edit().putBoolean("asked", true).apply(); requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 77); }
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (i != null && "learn".equals(i.getStringExtra("tab"))) web.evaluateJavascript("window.openLearn&&window.openLearn()", null);
+    }
+
     class Bridge {
+        @JavascriptInterface
+        public void setPush(String server, String token) {
+            if (server == null || token == null || token.isEmpty()) return;
+            NotifJob.schedule(MainActivity.this, server, token);
+            runOnUiThread(MainActivity.this::askNotifPermission);
+        }
+
+        @JavascriptInterface
+        public void clearPush() { NotifJob.cancel(MainActivity.this); }
+
         @JavascriptInterface
         public boolean canEdit() { return Build.VERSION.SDK_INT >= 24; }
 
