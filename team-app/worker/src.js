@@ -11,6 +11,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS rep_date ON reports(date)`,
   `CREATE TABLE IF NOT EXISTS lessons (id TEXT PRIMARY KEY, area TEXT DEFAULT '', topic TEXT DEFAULT 'sales', title TEXT, body TEXT, exercise TEXT, metric TEXT DEFAULT '', sort INTEGER DEFAULT 0, active INTEGER DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`,
+  `CREATE TABLE IF NOT EXISTS ai_usage (user_id TEXT, date TEXT, n INTEGER DEFAULT 0, PRIMARY KEY (user_id, date))`,
 ];
 
 // درس‌های آموزش روزانه (از lessons.json). گزارش تمرین هر درس در جدول reports با task_id همان شناسه درس (L-…) ثبت می‌شود.
@@ -25,6 +26,13 @@ async function seedLessons(db) {
     await db.batch(order.map((id, i) => { const l = byId[id];
       return db.prepare('INSERT OR IGNORE INTO lessons (id,area,topic,title,body,exercise,metric,sort,active) VALUES (?,?,?,?,?,?,?,?,1)').bind(l.id, l.area, l.topic, l.title, l.body, l.exercise, l.metric, i + 1); })
       .concat([db.prepare("INSERT OR IGNORE INTO meta (k,v) VALUES ('lessons_v1','1')")]));
+  }
+  // نسخه ۲: درس‌های تولید محتوای یخچال (L-31 تا L-40) برای سرورهایی که قبلاً راه افتاده‌اند؛ درس‌های حذف‌شده یا ویرایش‌شده دست نمی‌خورند
+  if (!(await db.prepare("SELECT v FROM meta WHERE k = 'lessons_v2'").first())) {
+    const v2 = LESSONS.filter(l => /^L-(3[1-9]|40)$/.test(l.id));
+    await db.batch(v2.map(l => db.prepare('INSERT INTO lessons (id,area,topic,title,body,exercise,metric,sort,active) SELECT ?,?,?,?,?,?,?,(SELECT COALESCE(MAX(sort),0)+1 FROM lessons),1 WHERE NOT EXISTS (SELECT 1 FROM lessons WHERE id = ?)')
+      .bind(l.id, l.area, l.topic, l.title, l.body, l.exercise, l.metric, l.id))
+      .concat([db.prepare("INSERT OR IGNORE INTO meta (k,v) VALUES ('lessons_v2','1')")]));
   }
   lessonsSeeded = true;
 }
@@ -64,7 +72,7 @@ const SEED_TASKS = [
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Auth-Token',
   'Access-Control-Max-Age': '86400',
 };
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
@@ -87,6 +95,105 @@ async function seed(db) {
   SEED_AREAS.forEach((a, i) => stmts.push(db.prepare('INSERT OR IGNORE INTO areas (id,name,sort) VALUES (?,?,?)').bind(a[0], a[1], i)));
   SEED_TASKS.forEach((t, i) => stmts.push(db.prepare("INSERT OR IGNORE INTO tasks (id,area,kind,title,target,assignee,active,sort) VALUES (?,?,?,?,?,'',1,?)").bind('t' + (i + 1), t[0], t[1], t[2], t[3], i)));
   await db.batch(stmts);
+}
+
+// ---------- ادیتور خودکار ریلز: برنامه برش، متن روی تصویر و کپشن ----------
+// با Binding «AI» (Workers AI رایگان) از روی پرامپت هم‌تیمی ساخته می‌شود؛ بدون آن یک برنامه ساده و قابل‌اعتماد برمی‌گردد.
+// ساخت خود ویدیو روی گوشی (اپ اندروید) انجام می‌شود؛ این‌جا فقط «نقشه» ساخته می‌شود.
+const AI_MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/zai-org/glm-4.7-flash'];
+const AI_DAILY_LIMIT = 40;
+const DEFAULT_CTA = 'برای قیمت و مشاوره، «قیمت» را دایرکت کنید';
+const LOOKS = ['natural', 'bright', 'vivid'];
+const clampN = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+const oneLine = (v, max) => str(v, 400).replace(/<[^>]*>/g, '').replace(/[\u0000-\u001f<>]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+
+function reelInput(body) {
+  const clips = (Array.isArray(body.clips) ? body.clips : []).slice(0, 12).map((c, i) => ({
+    n: i, dur: clampN(c && c.dur, 0.5, 600, 5), label: oneLine(c && c.label, 60),
+  }));
+  return { prompt: str(body.prompt, 1200).trim(), clips, target: clampN(body.target, 8, 60, 25), contact: oneLine(body.contact, 60) };
+}
+
+function simplePlan(inp) {
+  const n = inp.clips.length, per = clampN(inp.target / Math.max(1, n), 1.5, 5, 3);
+  const first = inp.prompt.split(/[.!؟?\n،]/).map(s => s.trim()).filter(Boolean)[0] || '';
+  return {
+    ai: false,
+    hook: first.slice(0, 45),
+    segments: inp.clips.map(c => ({ clip: c.n, seconds: Math.min(per, Math.max(1, c.dur - 0.3)), text: c.label })),
+    cta: DEFAULT_CTA, look: 'bright', keepAudio: true,
+    caption: (inp.prompt.slice(0, 300) + '\n\n📩 ' + DEFAULT_CTA + '\n#یخچال_قصابی #یخچال_ویترینی #استیل_صنعتی #تجهیزات_قصابی #یخچال_صنعتی').trim(),
+  };
+}
+
+// خروجی مدل هر چه باشد، فقط یک نقشه سالم و محدود از آن ساخته می‌شود
+function cleanPlan(raw, inp) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.segments)) return null;
+  const used = new Set(), segs = [];
+  for (const s of raw.segments.slice(0, 15)) {
+    const clip = Math.round(Number(s && s.clip));
+    const c = inp.clips[clip];
+    if (!c || used.has(clip)) continue;
+    used.add(clip);
+    segs.push({ clip, seconds: Math.min(clampN(s.seconds, 1, 10, 3), Math.max(0.8, c.dur - 0.2)), text: oneLine(s.text, 70) });
+  }
+  if (!segs.length) return null;
+  let total = segs.reduce((a, s) => a + s.seconds, 0);
+  if (total > 60) segs.forEach(s => { s.seconds = Math.max(0.8, s.seconds * 60 / total); });
+  return {
+    ai: true,
+    hook: oneLine(raw.hook, 60),
+    segments: segs,
+    cta: oneLine(raw.cta, 70) || DEFAULT_CTA,
+    look: LOOKS.includes(raw.look) ? raw.look : 'bright',
+    keepAudio: raw.keepAudio !== false,
+    caption: str(raw.caption, 2200).replace(/[<>]/g, '').trim(),
+  };
+}
+
+function aiText(r) {
+  if (!r) return '';
+  if (typeof r.response === 'object' && r.response) return r.response;
+  if (typeof r.response === 'string') return r.response;
+  const c = r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content;
+  return typeof c === 'string' ? c : '';
+}
+function parseJsonLoose(t) {
+  if (t && typeof t === 'object') return t;
+  const s = String(t || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+}
+
+async function reelPlan(env, db, me, body) {
+  const inp = reelInput(body);
+  if (!inp.clips.length) return { ...simplePlan(inp), note: 'هیچ کلیپی انتخاب نشده است.' };
+  if (!env.AI || typeof env.AI.run !== 'function') return { ...simplePlan(inp), note: 'هوش مصنوعی به سرور وصل نیست؛ نقشه ساده ساخته شد.' };
+  const day = teheranToday();
+  const used = await db.prepare('INSERT INTO ai_usage (user_id, date, n) VALUES (?,?,1) ON CONFLICT(user_id, date) DO UPDATE SET n = n + 1 RETURNING n').bind(me.id, day).first();
+  if (used && used.n > AI_DAILY_LIMIT) return { ...simplePlan(inp), note: 'سقف استفاده روزانه از هوش مصنوعی پر شده؛ نقشه ساده ساخته شد.' };
+
+  const sys = `You are a short-form video editor for an Iranian company that builds commercial refrigerators (butcher and protein-shop display fridges, single-door shop fridges, industrial stainless steel, fast-food and restaurant kitchen equipment). Customers are shop owners. The goal of every reel is trust and getting a DM or a call.
+The user gives numbered raw clips (with duration in seconds and an optional label) and a request in Persian. Plan a vertical Instagram reel.
+Rules:
+- Return ONLY a JSON object, no prose.
+- "segments": ordered list of {"clip": clip number, "seconds": how long to use, "text": short Persian on-screen text for that shot (max 6 words, may be empty)}. Use each clip at most once. Put the most eye-catching clip first. Each shot 1.5 to 4 seconds unless a clip is someone talking (then up to 8). Total length close to the target seconds.
+- "hook": Persian hook text for the first 3 seconds, max 8 words, creates curiosity or names the customer's problem.
+- "cta": Persian call to action, max 10 words, e.g. asking to DM the word «قیمت».
+- "caption": Persian Instagram caption: 1 catchy first line, 2-3 short lines, the CTA, then 5 to 8 relevant Persian hashtags.
+- "look": one of "natural", "bright", "vivid".
+- "keepAudio": false if the clips are just workshop footage without speech, true if someone talks.
+- Never invent technical numbers (temperatures, steel grade, warranty, prices) that the user did not give.`;
+  const user = `Request: ${inp.prompt || '(none)'}\nTarget length: ${Math.round(inp.target)} seconds\nClips:\n` +
+    inp.clips.map(c => `${c.n}: ${c.dur.toFixed(1)}s${c.label ? ' - ' + c.label : ''}`).join('\n');
+  for (const model of AI_MODELS) {
+    try {
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 1200, temperature: 0.4 });
+      const p = cleanPlan(parseJsonLoose(aiText(r)), inp);
+      if (p) return p;
+    } catch (e) { /* مدل بعدی */ }
+  }
+  return { ...simplePlan(inp), note: 'هوش مصنوعی جواب درستی نداد؛ نقشه ساده ساخته شد.' };
 }
 
 let ready = false;
@@ -179,7 +286,9 @@ async function handleApi(req, env, path) {
       admin ? db.prepare("SELECT user_id, task_id, MAX(date) AS date FROM reports WHERE task_id LIKE 'L-%' AND status = 'done' GROUP BY user_id, task_id").all()
             : db.prepare("SELECT user_id, task_id, MAX(date) AS date FROM reports WHERE task_id LIKE 'L-%' AND status = 'done' AND user_id = ? GROUP BY task_id").bind(me.id).all(),
     ]);
-    return json({ user: pubUser(me), areas: areas.results, tasks: tasks.results, users: users.results.map(pubUser), reports: reports.results, lessons: lessons.results, lessonsDone: done.results });
+    await acSeed(db, Date.now());
+    const acUnread = (await db.prepare('SELECT COUNT(*) AS c FROM ac_notifs WHERE user_id = ? AND read_at IS NULL').bind(me.id).first()).c;
+    return json({ user: pubUser(me), areas: areas.results, tasks: tasks.results, users: users.results.map(pubUser), reports: reports.results, lessons: lessons.results, lessonsDone: done.results, acUnread });
   }
 
   if (path === 'report') {
@@ -197,6 +306,12 @@ async function handleApi(req, env, path) {
     if (!res.meta || !res.meta.changes) return err('اجازه ویرایش این گزارش را ندارید.', 403);
     return json({ ok: true });
   }
+
+  if (path === 'reel-plan') return json(await reelPlan(env, db, me, body));
+
+  // آکادمی هوشمند (درس روز، آزمون، امتیاز، مربی، پنل مدیر): مسیرهای ac/…
+  const acRes = await academyApi(env, db, me, admin, path, body);
+  if (acRes) return acRes;
 
   if (path === 'password') {
     if ((await hashPass(str(body.old, 100), me.salt)) !== me.pass) return err('رمز فعلی اشتباه است.');
@@ -274,14 +389,24 @@ async function handleApi(req, env, path) {
   return err('مسیر نامعتبر', 404);
 }
 
+// __ACADEMY__
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     if (url.pathname.startsWith('/api/')) {
+      // اگر Cron Trigger تعریف نشده باشد، زمان‌بندی آکادمی با همین درخواست‌ها جلو می‌رود
+      if (env.DB && ctx && ctx.waitUntil) ctx.waitUntil(acMaybeTick(env).catch(() => {}));
       try { return await handleApi(req, env, url.pathname.slice(5)); }
       catch (e) { return err('خطای سرور: ' + (e && e.message || e), 500); }
     }
     return new Response(APP_HTML, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+  },
+  // Cron Trigger (پیشنهاد: هر ۱۵ دقیقه، */15 * * * *): انتشار ۸ صبح، یادآوری ۱۸ و ۲۱، پایان مهلت ۲۲، تولید درس
+  async scheduled(event, env, ctx) {
+    const now = typeof env.TEST_NOW === 'function' ? env.TEST_NOW() : (event && event.scheduledTime) || Date.now();
+    try { await acTick(env, now); }
+    catch (e) { if (env.DB) await acLog(env.DB, 'error', 'cron', 'اجرای زمان‌بندی ناموفق: ' + (e && e.message || e), '', now); throw e; }
   },
 };

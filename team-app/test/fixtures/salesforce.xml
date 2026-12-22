@@ -1,0 +1,1421 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Salesforce</title>
+	<atom:link href="https://www.salesforce.com/blog/feed/" rel="self" type="application/rss+xml" />
+	<link>https://www.salesforce.com/blog/</link>
+	<description>Learn how to get ahead of trends and supercharge professional relationships</description>
+	<lastBuildDate>Thu, 17 Dec 2026 06:07:03 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.1.5</generator>
+
+<image>
+	<url>https://www.salesforce.com/blog/wp-content/uploads/sites/2/2020/10/cropped-salesforce-icon2-1.png?w=32</url>
+	<title>Salesforce</title>
+	<link>https://www.salesforce.com/blog/</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">218238330</site>	<item>
+		<title>Inside the Interview: Top 5 Tips for Navigating the Software Engineering Hiring Process at Salesforce</title>
+		<link>https://www.salesforce.com/blog/salesforce-software-engineering-interview-tips/</link>
+					<comments>https://www.salesforce.com/blog/salesforce-software-engineering-interview-tips/#respond</comments>
+		
+		<dc:creator><![CDATA[Andie Teresi]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 05:37:41 +0000</pubDate>
+				<guid isPermaLink="false">https://www.salesforce.com/?p=163167</guid>
+
+					<description><![CDATA[Salesforce engineers write code that powers mission-critical workflows for the world’s largest organizations. The systems they build are trusted and AI-native, with humans and agents working together at every stage of the development&#8230;]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Salesforce engineers write code that powers mission-critical workflows for the world’s largest organizations. The systems they build are trusted and AI-native, with humans and agents working together at every stage of the development cycle. That demands reliability, speed, and a builder’s mindset that turns new AI capabilities into shared team leverage.</p>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="wp-block-paragraph">That mindset is already compounding: according to Muralidhar Krishnaprasad, Salesforce President and CTO, Product Engineering and Research, across 15,000 engineers, <a href="https://www.salesforce.com/news/stories/agentic-shift-for-salesforce-engineers/">work items completed per developer were up 90.5% year over year in July</a>. Behind that number, Muralidhar said, is “an engineering culture where the default response to a missing capability is to build it – and then share it.”</p>
+
+
+
+<p class="wp-block-paragraph">Joining a team like that takes the same discipline as shipping reliable software, and your Salesforce interview draws on the engineering habits you already practice every day.&nbsp;&nbsp;</p>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b237c0951544&quot;}" data-wp-interactive="core/image" data-wp-key="6b237c0951544" class="wp-block-image alignright size-full wp-lightbox-container"><img fetchpriority="high" decoding="async" width="2668" height="4000" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on--click="actions.showLightbox" data-wp-on--load="callbacks.setButtonStyles" data-wp-on--pointerdown="actions.preloadImage" data-wp-on--pointerenter="actions.preloadImageWithDelay" data-wp-on--pointerleave="actions.cancelPreload" data-wp-on-window--resize="callbacks.setButtonStyles" src="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-1_-EE-CGC-2025-SF-Krisma-Root-Rohan-Nijhawan-Vidya-Raghvendra13-EDITED-1.jpg?strip=all&#038;quality=95" alt="Three smiling colleagues walk side by side down a bright office hallway with floor-to-ceiling windows. One carries a laptop, one wears a backpack, and one holds a Salesforce mug." class="wp-image-163171" style="aspect-ratio:3/4;object-fit:cover" srcset="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-1_-EE-CGC-2025-SF-Krisma-Root-Rohan-Nijhawan-Vidya-Raghvendra13-EDITED-1.jpg 2668w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-1_-EE-CGC-2025-SF-Krisma-Root-Rohan-Nijhawan-Vidya-Raghvendra13-EDITED-1.jpg?w=334&amp;h=500 334w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-1_-EE-CGC-2025-SF-Krisma-Root-Rohan-Nijhawan-Vidya-Raghvendra13-EDITED-1.jpg?w=768&amp;h=1151 768w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-1_-EE-CGC-2025-SF-Krisma-Root-Rohan-Nijhawan-Vidya-Raghvendra13-EDITED-1.jpg?w=1025&amp;h=1536 1025w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-1_-EE-CGC-2025-SF-Krisma-Root-Rohan-Nijhawan-Vidya-Raghvendra13-EDITED-1.jpg?w=1366&amp;h=2048 1366w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-1_-EE-CGC-2025-SF-Krisma-Root-Rohan-Nijhawan-Vidya-Raghvendra13-EDITED-1.jpg?w=100&amp;h=150 100w" sizes="(max-width: 2668px) 100vw, 2668px" /><button
+			class="lightbox-trigger"
+			type="button"
+			aria-haspopup="dialog"
+			data-wp-bind--aria-label="state.thisImage.triggerButtonAriaLabel"
+			data-wp-init="callbacks.initTriggerButton"
+			data-wp-on--click="actions.showLightbox"
+			data-wp-style--right="state.thisImage.buttonRight"
+			data-wp-style--top="state.thisImage.buttonTop"
+		>
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg>
+		</button><figcaption class="wp-element-caption"><em>Image credit: Salesforce</em></figcaption></figure>
+</div>
+</div>
+
+
+
+<p class="wp-block-paragraph">To help you prepare, we teamed up with five members of our technology recruiting team as part of our <em>Inside the Interview</em> series, featuring Ashley, Talent Advisor; Kathrin, Talent Advisor; Lindsay, Senior Talent Advisor; Paul, Senior Talent Advisor; and Jeanette, Senior Recruiter. Together, they share how to apply those habits across each stage of the interview process.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">One of their top recommendations before your first round is completing the <a href="https://trailhead.salesforce.com/content/learn/modules/strategies-for-successful-software-engineer-interviews-26">Strategies for a Successful Software Engineer Interview module</a> on Trailhead, which covers the full interview roadmap and what to expect at every stage. Then, bring these recruiter tips into your own preparation. Let’s start with the first habit: understanding the system.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<h2 id="h-1-understand-the-system-and-constraints-first" class="wp-block-heading">1. Understand the system and constraints first</h2>
+
+
+
+<p class="wp-block-paragraph">Before writing code in a new environment, you study how the surrounding system behaves. Bringing that same upfront rigor to your interview prep gives you context that shapes every technical conversation you’ll have. As Jeanette said, strong preparation means understanding both the technology we build and what you want out of the role.</p>
+
+
+<div class="wp-block-quote-article" style=""><div class="wp-block-quote-social-wrapper"><figure class="wp-block-quote-article-quote">
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Do your Salesforce homework. Learn about our values, mission, and recent news and come with questions. This is your chance to interview us and learn more about the team and the role.”</p>
+</blockquote>
+<span class="citation-role"><strong>— Jeanette, Senior Recruiter, Technology Recruiting</strong></span>
+<div class="post__social post__social--v2 post__social--blockquote">
+
+	
+	<ul class="social-nav social-nav-v2">
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on LinkedIn (Opens in a new tab)"
+					href="http://www.linkedin.com/shareArticle?mini=true&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DLinkedIn%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;title=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" fill="none"><path d="M16.625 0H4.375A4.375 4.375 0 0 0 0 4.375v12.25A4.375 4.375 0 0 0 4.375 21h12.25A4.375 4.375 0 0 0 21 16.625V4.375A4.375 4.375 0 0 0 16.625 0ZM7 16.625H4.375V7H7v9.625ZM5.687 5.89a1.538 1.538 0 0 1-1.53-1.543c0-.852.685-1.544 1.53-1.544.846 0 1.532.692 1.532 1.544 0 .852-.685 1.543-1.532 1.543ZM17.5 16.625h-2.625v-4.903c0-2.947-3.5-2.724-3.5 0v4.903H8.75V7h2.625v1.544c1.222-2.262 6.125-2.43 6.125 2.167v5.914Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Twitter (Opens in a new tab)"
+					href="https://x.com/intent/tweet?text=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DTwitter%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;via=salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 32 32" height="32" width="32" fill="#032D60"><path fill="#032D60" d="M17.4 14.8 23 8.3h-1.3L16.8 14 13 8.3H8.5l5.9 8.5-5.9 6.8h1.3l5.1-6 4.1 6h4.5l-6.1-8.8zm-1.8 2.1-.6-.8-4.7-6.8h2l3.8 5.5.6.8 5 7.1h-2l-4.1-5.8z" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Facebook (Opens in a new tab)"
+					href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DFacebook%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="none"><path d="M19 9.5a9.5 9.5 0 0 0-19 0c0 4.742 3.474 8.672 8.016 9.385v-6.639H5.604V9.5h2.412V7.407c0-2.38 1.418-3.696 3.588-3.696 1.04 0 2.127.185 2.127.185v2.338h-1.198c-1.18 0-1.549.733-1.549 1.484V9.5h2.635l-.421 2.746h-2.214v6.639C15.526 18.172 19 14.242 19 9.5Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+		
+		<li class="social-nav__item">
+			<button
+				class="copy-share js-copy-link"
+				aria-label="Copy link to clipboard"
+				href="#"
+				data-clipboard-text='"Inside the Interview: Top 5 Tips for Navigating the Software Engineering Hiring Process at Salesforce" https://www.salesforce.com/blog/salesforce-software-engineering-interview-tips/'
+			>
+				
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10" fill="none"><path d="M14.586.406h-3.667V2.24h3.667a2.758 2.758 0 0 1 2.75 2.75 2.758 2.758 0 0 1-2.75 2.75h-3.667v1.833h3.667a4.585 4.585 0 0 0 4.583-4.583A4.585 4.585 0 0 0 14.586.406Zm-5.5 7.334H5.419a2.758 2.758 0 0 1-2.75-2.75 2.758 2.758 0 0 1 2.75-2.75h3.667V.406H5.419A4.585 4.585 0 0 0 .836 4.99a4.585 4.585 0 0 0 4.583 4.583h3.667V7.74Zm-2.75-3.667h7.333v1.833H6.336V4.073Z" fill="#032D60" /></svg>
+			</button>
+		</li>
+	</ul>
+</div>
+</figure></div></div>
+
+
+<p class="wp-block-paragraph">To set yourself up for a smooth start, Ashley and Kathrin recommended focusing your early prep on a few key areas:&nbsp;</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Study the technical footprint and engineering environment:</strong> As Kathrin emphasized, studying Salesforce’s core products and values, alongside the <a href="https://engineering.salesforce.com/">Salesforce Engineering Blog</a>, helps you understand how our teams solve challenges, how Salesforce operates at enterprise level, and equips you to clearly explain why you want to build here. </li>
+
+
+
+<li><strong>Map your impact to the job description:</strong> Read the job description like a spec and identify the core tech stack, problem domain (such as distributed systems, infrastructure, full-stack, or AI and machine learning), and the scope expected at your target level. Prepare to explain what you built in past roles, as well as the measurable impact those projects delivered.</li>
+
+
+
+<li><strong>Get comfortable with the assessment format:</strong> Before taking your coding assessment, Ashley suggested completing HackerRank practice assessments to get familiar with the interface, environment, and pacing, so you can focus entirely on problem-solving when the clock starts. </li>
+</ul>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="wp-block-paragraph">For a full breakdown on how to prepare for the HackerRank take-home assessment, review <a href="https://trailhead.salesforce.com/content/learn/modules/strategies-for-successful-software-engineer-interviews-26/ace-the-technical-assessments">Unit 3 of the Strategies for a Successful Software Engineer Interview Trailhead module</a>.</p>
+</div>
+</div>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<h2 class="wp-block-heading">2. Clarify edge cases and communicate trade-offs</h2>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="wp-block-paragraph">In real-world engineering, writing code that compiles is only the baseline. Strong engineers spot hidden constraints early, ask the right questions before building, and, as Paul noted, “be prepared to explain why you made the decisions you made, what the trade-offs were, and what your impact was.” </p>
+
+
+
+<p class="wp-block-paragraph"> Both Ashley and Kathrin emphasized that interviewers care far more about <strong>how you approach a problem</strong> than whether you arrive at a single “perfect” answer on the first try. </p>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b237c0953c5f&quot;}" data-wp-interactive="core/image" data-wp-key="6b237c0953c5f" class="wp-block-image alignright size-full wp-lightbox-container"><img decoding="async" width="4000" height="2667" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on--click="actions.showLightbox" data-wp-on--load="callbacks.setButtonStyles" data-wp-on--pointerdown="actions.preloadImage" data-wp-on--pointerenter="actions.preloadImageWithDelay" data-wp-on--pointerleave="actions.cancelPreload" data-wp-on-window--resize="callbacks.setButtonStyles" src="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-3_EE-CGC-2024-CHICAGO-Caleb-Pirtle-Meghan-Collins-Michael-Barnum-Monisha-Murjan-5-EDITED.jpg?strip=all&#038;quality=95" alt="A woman and a man sit at a desk and smile at a computer screen. Behind them, a man and a woman stand by a window and look at a laptop together." class="wp-image-163173" style="aspect-ratio:3/4;object-fit:cover" srcset="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-3_EE-CGC-2024-CHICAGO-Caleb-Pirtle-Meghan-Collins-Michael-Barnum-Monisha-Murjan-5-EDITED.jpg 4000w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-3_EE-CGC-2024-CHICAGO-Caleb-Pirtle-Meghan-Collins-Michael-Barnum-Monisha-Murjan-5-EDITED.jpg?w=750&amp;h=500 750w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-3_EE-CGC-2024-CHICAGO-Caleb-Pirtle-Meghan-Collins-Michael-Barnum-Monisha-Murjan-5-EDITED.jpg?w=768&amp;h=512 768w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-3_EE-CGC-2024-CHICAGO-Caleb-Pirtle-Meghan-Collins-Michael-Barnum-Monisha-Murjan-5-EDITED.jpg?w=1536&amp;h=1024 1536w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-3_EE-CGC-2024-CHICAGO-Caleb-Pirtle-Meghan-Collins-Michael-Barnum-Monisha-Murjan-5-EDITED.jpg?w=2048&amp;h=1366 2048w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-3_EE-CGC-2024-CHICAGO-Caleb-Pirtle-Meghan-Collins-Michael-Barnum-Monisha-Murjan-5-EDITED.jpg?w=150&amp;h=100 150w" sizes="(max-width: 4000px) 100vw, 4000px" /><button
+			class="lightbox-trigger"
+			type="button"
+			aria-haspopup="dialog"
+			data-wp-bind--aria-label="state.thisImage.triggerButtonAriaLabel"
+			data-wp-init="callbacks.initTriggerButton"
+			data-wp-on--click="actions.showLightbox"
+			data-wp-style--right="state.thisImage.buttonRight"
+			data-wp-style--top="state.thisImage.buttonTop"
+		>
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg>
+		</button><figcaption class="wp-element-caption"><em>Image credit: Salesforce</em></figcaption></figure>
+</div>
+</div>
+
+
+<div class="wp-block-quote-article" style=""><div class="wp-block-quote-social-wrapper"><figure class="wp-block-quote-article-quote">
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Get comfortable sharing your thought process and thinking out loud during live coding and system design interviews. Sometimes the way you think through the problem is more important than arriving at the correct answer.</p>
+</blockquote>
+<span class="citation-role"><strong>— Paul, Senior Talent Advisor, Technology Recruiting</strong></span>
+<div class="post__social post__social--v2 post__social--blockquote">
+
+	
+	<ul class="social-nav social-nav-v2">
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on LinkedIn (Opens in a new tab)"
+					href="http://www.linkedin.com/shareArticle?mini=true&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DLinkedIn%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;title=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" fill="none"><path d="M16.625 0H4.375A4.375 4.375 0 0 0 0 4.375v12.25A4.375 4.375 0 0 0 4.375 21h12.25A4.375 4.375 0 0 0 21 16.625V4.375A4.375 4.375 0 0 0 16.625 0ZM7 16.625H4.375V7H7v9.625ZM5.687 5.89a1.538 1.538 0 0 1-1.53-1.543c0-.852.685-1.544 1.53-1.544.846 0 1.532.692 1.532 1.544 0 .852-.685 1.543-1.532 1.543ZM17.5 16.625h-2.625v-4.903c0-2.947-3.5-2.724-3.5 0v4.903H8.75V7h2.625v1.544c1.222-2.262 6.125-2.43 6.125 2.167v5.914Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Twitter (Opens in a new tab)"
+					href="https://x.com/intent/tweet?text=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DTwitter%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;via=salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 32 32" height="32" width="32" fill="#032D60"><path fill="#032D60" d="M17.4 14.8 23 8.3h-1.3L16.8 14 13 8.3H8.5l5.9 8.5-5.9 6.8h1.3l5.1-6 4.1 6h4.5l-6.1-8.8zm-1.8 2.1-.6-.8-4.7-6.8h2l3.8 5.5.6.8 5 7.1h-2l-4.1-5.8z" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Facebook (Opens in a new tab)"
+					href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DFacebook%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="none"><path d="M19 9.5a9.5 9.5 0 0 0-19 0c0 4.742 3.474 8.672 8.016 9.385v-6.639H5.604V9.5h2.412V7.407c0-2.38 1.418-3.696 3.588-3.696 1.04 0 2.127.185 2.127.185v2.338h-1.198c-1.18 0-1.549.733-1.549 1.484V9.5h2.635l-.421 2.746h-2.214v6.639C15.526 18.172 19 14.242 19 9.5Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+		
+		<li class="social-nav__item">
+			<button
+				class="copy-share js-copy-link"
+				aria-label="Copy link to clipboard"
+				href="#"
+				data-clipboard-text='"Inside the Interview: Top 5 Tips for Navigating the Software Engineering Hiring Process at Salesforce" https://www.salesforce.com/blog/salesforce-software-engineering-interview-tips/'
+			>
+				
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10" fill="none"><path d="M14.586.406h-3.667V2.24h3.667a2.758 2.758 0 0 1 2.75 2.75 2.758 2.758 0 0 1-2.75 2.75h-3.667v1.833h3.667a4.585 4.585 0 0 0 4.583-4.583A4.585 4.585 0 0 0 14.586.406Zm-5.5 7.334H5.419a2.758 2.758 0 0 1-2.75-2.75 2.758 2.758 0 0 1 2.75-2.75h3.667V.406H5.419A4.585 4.585 0 0 0 .836 4.99a4.585 4.585 0 0 0 4.583 4.583h3.667V7.74Zm-2.75-3.667h7.333v1.833H6.336V4.073Z" fill="#032D60" /></svg>
+			</button>
+		</li>
+	</ul>
+</div>
+</figure></div></div>
+
+
+<p class="wp-block-paragraph">Think of live coding and system design rounds as a working session with a future teammate:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Ground your approach in fundamentals and clear trade-offs:</strong> Brush up on algorithms, data structures, and system design, and resist the urge to start coding right away. As Kathrin and Lindsay mentioned, <strong>strong candidates clarify requirements before they build, guide interviewers through their approach step by step, and explain the</strong> <strong><em>why</em></strong> <strong>behind their trade-offs</strong>, making their reasoning easy to follow, even when a prompt is open-ended.</li>
+
+
+
+<li><strong>Think out loud and stay receptive if you get stuck:</strong> Hitting an edge case or roadblock is a chance to show how you debug under pressure and isn’t an automatic disqualifier. Paul and Jeanette pointed out that <strong>going silent prevents interviewers from helping you.</strong> Voice where you are in your thinking and incorporate any hints or prompting your interviewer offers.</li>
+
+
+
+<li><strong>Ask questions and be candid:</strong> Be honest if you don’t know an answer; hiring managers value self-awareness over bluffing. Don’t hesitate to ask clarifying questions when you need to confirm an assumption or test an edge case, since your interviewers want to help you succeed and learn how you course-correct.</li>
+
+
+
+<li><strong>Keep trust and quality in mind:</strong> At Salesforce, Trust is our #1 value. Showing that you think naturally about input validation, testability, security, and maintainability signals that you write dependable code.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">For a deeper dive into the specific technical competencies we evaluate across coding and system design rounds, check out <a href="https://trailhead.salesforce.com/content/learn/modules/strategies-for-successful-software-engineer-interviews-26/explore-your-interview-roadmap">Unit 2 of the Strategies for a Successful Software Engineer Interview Trailhead module</a>.<br><br>While live coding and design exercises show how you think in the moment, hiring managers also want to understand how your judgement holds up in production, which is where your past work comes in.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<h2 class="wp-block-heading">3. Hold a design review on your own work</h2>
+
+
+
+<p class="wp-block-paragraph">Just as engineering teams rely on design reviews and postmortems, hiring managers examine your past work to learn how you operate in live environments. Concrete technical specifics and clear business context give them far more signal than high-level summaries. As Ashley noted, that connection between technical craft and real-world value is what sets top candidates apart.</p>
+
+
+<div class="wp-block-quote-article" style=""><div class="wp-block-quote-social-wrapper"><figure class="wp-block-quote-article-quote">
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Our hiring managers are looking for <strong>innovators, not just doers</strong> – engineers who bring new ideas, connect their technical work to real customer impact, and stay curious through ambiguity.</p>
+</blockquote>
+<span class="citation-role"><strong>— Ashley, Talent Advisor, Technology Recruiting</strong></span>
+<div class="post__social post__social--v2 post__social--blockquote">
+
+	
+	<ul class="social-nav social-nav-v2">
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on LinkedIn (Opens in a new tab)"
+					href="http://www.linkedin.com/shareArticle?mini=true&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DLinkedIn%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;title=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" fill="none"><path d="M16.625 0H4.375A4.375 4.375 0 0 0 0 4.375v12.25A4.375 4.375 0 0 0 4.375 21h12.25A4.375 4.375 0 0 0 21 16.625V4.375A4.375 4.375 0 0 0 16.625 0ZM7 16.625H4.375V7H7v9.625ZM5.687 5.89a1.538 1.538 0 0 1-1.53-1.543c0-.852.685-1.544 1.53-1.544.846 0 1.532.692 1.532 1.544 0 .852-.685 1.543-1.532 1.543ZM17.5 16.625h-2.625v-4.903c0-2.947-3.5-2.724-3.5 0v4.903H8.75V7h2.625v1.544c1.222-2.262 6.125-2.43 6.125 2.167v5.914Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Twitter (Opens in a new tab)"
+					href="https://x.com/intent/tweet?text=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DTwitter%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;via=salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 32 32" height="32" width="32" fill="#032D60"><path fill="#032D60" d="M17.4 14.8 23 8.3h-1.3L16.8 14 13 8.3H8.5l5.9 8.5-5.9 6.8h1.3l5.1-6 4.1 6h4.5l-6.1-8.8zm-1.8 2.1-.6-.8-4.7-6.8h2l3.8 5.5.6.8 5 7.1h-2l-4.1-5.8z" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Facebook (Opens in a new tab)"
+					href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DFacebook%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="none"><path d="M19 9.5a9.5 9.5 0 0 0-19 0c0 4.742 3.474 8.672 8.016 9.385v-6.639H5.604V9.5h2.412V7.407c0-2.38 1.418-3.696 3.588-3.696 1.04 0 2.127.185 2.127.185v2.338h-1.198c-1.18 0-1.549.733-1.549 1.484V9.5h2.635l-.421 2.746h-2.214v6.639C15.526 18.172 19 14.242 19 9.5Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+		
+		<li class="social-nav__item">
+			<button
+				class="copy-share js-copy-link"
+				aria-label="Copy link to clipboard"
+				href="#"
+				data-clipboard-text='"Inside the Interview: Top 5 Tips for Navigating the Software Engineering Hiring Process at Salesforce" https://www.salesforce.com/blog/salesforce-software-engineering-interview-tips/'
+			>
+				
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10" fill="none"><path d="M14.586.406h-3.667V2.24h3.667a2.758 2.758 0 0 1 2.75 2.75 2.758 2.758 0 0 1-2.75 2.75h-3.667v1.833h3.667a4.585 4.585 0 0 0 4.583-4.583A4.585 4.585 0 0 0 14.586.406Zm-5.5 7.334H5.419a2.758 2.758 0 0 1-2.75-2.75 2.758 2.758 0 0 1 2.75-2.75h3.667V.406H5.419A4.585 4.585 0 0 0 .836 4.99a4.585 4.585 0 0 0 4.583 4.583h3.667V7.74Zm-2.75-3.667h7.333v1.833H6.336V4.073Z" fill="#032D60" /></svg>
+			</button>
+		</li>
+	</ul>
+</div>
+</figure></div></div>
+
+
+<p class="wp-block-paragraph">When preparing examples from systems you’ve shipped, make sure your stories highlight how you think beyond the code itself:&nbsp;&nbsp;</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Connect design to impact:</strong> Be ready to guide the interviewers through a system you shaped end to end, explain why you chose specific patterns over alternatives, and highlight how that work improved reliability, performance, or the customer experience.</li>
+
+
+
+<li><strong>Own what went wrong:</strong> Some of the strongest engineering stories come from production incidents or designs that didn’t scale as expected. Sharing how you debugged a tricky failure and what guardrails you put in place afterward demonstrates real ownership.</li>
+
+
+
+<li><strong>Explain how you scale a good idea:</strong> Engineers on our teams have <a href="https://www.salesforce.com/news/stories/agentic-shift-for-salesforce-engineers/#:~:text=The%20culture%20that%20made%20it%20possible">built their own orchestration layer to manage fleets of agents</a> and shared it across the organization. Be prepared to describe a time you identified a missing capability, created a solution, and brought your teammates along.</li>
+
+
+
+<li><strong>Get specific about how you use AI:</strong> Our engineers work inside an agentic development lifecycle at enterprise scale every day, and the more specific you are, the better. As Kathrin emphasized, <strong>detailed examples of how you use AI carry far more weight than general enthusiasm</strong>.</li>
+</ul>
+
+
+<div class="wp-block-quote-article" style=""><div class="wp-block-quote-social-wrapper"><figure class="wp-block-quote-article-quote">
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><strong>Salesforce is an agentic company</strong>. Hiring managers want to see how you use AI day to day. Be ready to share which AI tools you use, which automations you’ve built, and which prompts make you more efficient. Specific examples of tools, workflows, and results are much stronger than general enthusiasm.</p>
+</blockquote>
+<span class="citation-role"><strong>— Kathrin, Talent Advisor, Technology Recruiting</strong></span>
+<div class="post__social post__social--v2 post__social--blockquote">
+
+	
+	<ul class="social-nav social-nav-v2">
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on LinkedIn (Opens in a new tab)"
+					href="http://www.linkedin.com/shareArticle?mini=true&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DLinkedIn%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;title=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" fill="none"><path d="M16.625 0H4.375A4.375 4.375 0 0 0 0 4.375v12.25A4.375 4.375 0 0 0 4.375 21h12.25A4.375 4.375 0 0 0 21 16.625V4.375A4.375 4.375 0 0 0 16.625 0ZM7 16.625H4.375V7H7v9.625ZM5.687 5.89a1.538 1.538 0 0 1-1.53-1.543c0-.852.685-1.544 1.53-1.544.846 0 1.532.692 1.532 1.544 0 .852-.685 1.543-1.532 1.543ZM17.5 16.625h-2.625v-4.903c0-2.947-3.5-2.724-3.5 0v4.903H8.75V7h2.625v1.544c1.222-2.262 6.125-2.43 6.125 2.167v5.914Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Twitter (Opens in a new tab)"
+					href="https://x.com/intent/tweet?text=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DTwitter%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;via=salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 32 32" height="32" width="32" fill="#032D60"><path fill="#032D60" d="M17.4 14.8 23 8.3h-1.3L16.8 14 13 8.3H8.5l5.9 8.5-5.9 6.8h1.3l5.1-6 4.1 6h4.5l-6.1-8.8zm-1.8 2.1-.6-.8-4.7-6.8h2l3.8 5.5.6.8 5 7.1h-2l-4.1-5.8z" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Facebook (Opens in a new tab)"
+					href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DFacebook%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="none"><path d="M19 9.5a9.5 9.5 0 0 0-19 0c0 4.742 3.474 8.672 8.016 9.385v-6.639H5.604V9.5h2.412V7.407c0-2.38 1.418-3.696 3.588-3.696 1.04 0 2.127.185 2.127.185v2.338h-1.198c-1.18 0-1.549.733-1.549 1.484V9.5h2.635l-.421 2.746h-2.214v6.639C15.526 18.172 19 14.242 19 9.5Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+		
+		<li class="social-nav__item">
+			<button
+				class="copy-share js-copy-link"
+				aria-label="Copy link to clipboard"
+				href="#"
+				data-clipboard-text='"Inside the Interview: Top 5 Tips for Navigating the Software Engineering Hiring Process at Salesforce" https://www.salesforce.com/blog/salesforce-software-engineering-interview-tips/'
+			>
+				
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10" fill="none"><path d="M14.586.406h-3.667V2.24h3.667a2.758 2.758 0 0 1 2.75 2.75 2.758 2.758 0 0 1-2.75 2.75h-3.667v1.833h3.667a4.585 4.585 0 0 0 4.583-4.583A4.585 4.585 0 0 0 14.586.406Zm-5.5 7.334H5.419a2.758 2.758 0 0 1-2.75-2.75 2.758 2.758 0 0 1 2.75-2.75h3.667V.406H5.419A4.585 4.585 0 0 0 .836 4.99a4.585 4.585 0 0 0 4.583 4.583h3.667V7.74Zm-2.75-3.667h7.333v1.833H6.336V4.073Z" fill="#032D60" /></svg>
+			</button>
+		</li>
+	</ul>
+</div>
+</figure></div></div>
+
+
+<p class="wp-block-paragraph">Jeanette and Lindsay recommended taking those examples one step further by highlighting team-wide impact and ownership:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Jeanette’s advice:</strong> “<strong>Share concrete examples of workflows or agents you’ve built or used</strong>, the impact on speed or quality, and how you helped others adopt them.” </li>
+
+
+
+<li><strong>Lindsay’s advice:</strong> “<strong>Be ready to share how you use AI in your day-to-day work</strong>, and bring real stories from your own projects. The candidates who stand out are curious, collaborative, and take ownership.”</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Real examples of what you’ve built and how you’ve used AI show hiring managers your technical impact. Behavioral questions explore the other half: how you made decisions, brought teammates along, and handled disagreement along the way.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<h2 class="wp-block-heading">4. Commit your stories with context and detail</h2>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="wp-block-paragraph">Every time you push a change for code review or merge into main, you write a commit message so teammates can understand your work without digging through every line of diff. A clear commit message like “Add retry logic to fix checkout timeout errors” beats “updated code” because it tells a reader what changed, why it mattered, and what happened as a result.</p>
+
+
+
+<p class="wp-block-paragraph">Your behavioral answers serve the exact same purpose. Expect dedicated behavioral questions alongside your coding and system design rounds, because the panel cares as much about the thinking behind your code as the code itself. </p>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b237c0957909&quot;}" data-wp-interactive="core/image" data-wp-key="6b237c0957909" class="wp-block-image alignright size-full wp-lightbox-container"><img decoding="async" width="4000" height="2667" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on--click="actions.showLightbox" data-wp-on--load="callbacks.setButtonStyles" data-wp-on--pointerdown="actions.preloadImage" data-wp-on--pointerenter="actions.preloadImageWithDelay" data-wp-on--pointerleave="actions.cancelPreload" data-wp-on-window--resize="callbacks.setButtonStyles" src="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-4_EE-CGC-2024-CHICAGO-Frank-Shapiro-Mikayla-Mitchell-09-EDITED-1.jpg?strip=all&#038;quality=95" alt="A smiling woman with curly dark hair, seated in a yellow armchair, gestures as she talks with a man across from her. Laptops and a Salesforce mug sit on a small table in front of a tall office window." class="wp-image-163175" style="aspect-ratio:3/4;object-fit:cover" srcset="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-4_EE-CGC-2024-CHICAGO-Frank-Shapiro-Mikayla-Mitchell-09-EDITED-1.jpg 4000w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-4_EE-CGC-2024-CHICAGO-Frank-Shapiro-Mikayla-Mitchell-09-EDITED-1.jpg?w=750&amp;h=500 750w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-4_EE-CGC-2024-CHICAGO-Frank-Shapiro-Mikayla-Mitchell-09-EDITED-1.jpg?w=768&amp;h=512 768w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-4_EE-CGC-2024-CHICAGO-Frank-Shapiro-Mikayla-Mitchell-09-EDITED-1.jpg?w=1536&amp;h=1024 1536w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-4_EE-CGC-2024-CHICAGO-Frank-Shapiro-Mikayla-Mitchell-09-EDITED-1.jpg?w=2048&amp;h=1366 2048w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-4_EE-CGC-2024-CHICAGO-Frank-Shapiro-Mikayla-Mitchell-09-EDITED-1.jpg?w=150&amp;h=100 150w" sizes="(max-width: 4000px) 100vw, 4000px" /><button
+			class="lightbox-trigger"
+			type="button"
+			aria-haspopup="dialog"
+			data-wp-bind--aria-label="state.thisImage.triggerButtonAriaLabel"
+			data-wp-init="callbacks.initTriggerButton"
+			data-wp-on--click="actions.showLightbox"
+			data-wp-style--right="state.thisImage.buttonRight"
+			data-wp-style--top="state.thisImage.buttonTop"
+		>
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg>
+		</button><figcaption class="wp-element-caption"><em>Image credit: Salesforce</em></figcaption></figure>
+</div>
+</div>
+
+
+
+<p class="wp-block-paragraph">Paul and Jeanette recommended <strong>preparing three to four adaptable stories</strong> that highlight how you operate in everyday situations:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Cross-team alignment:</strong> Navigating a technical decision across teams, including how you resolved a disagreement</li>
+
+
+
+<li><strong>Mentorship:</strong> Coaching or unblocking a teammate and what changed as a result</li>
+
+
+
+<li><strong>Incident leadership:</strong> Leading through a production issue, from diagnosis to resolution</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">If you’re an earlier-career engineer, capstone projects or internships work just as well.</p>
+
+
+
+<p class="wp-block-paragraph">Using the Situation, Task, Action, Result (<a href="https://www.salesforce.com/blog/use-the-star-method-to-ace-your-next-job-interview/"><strong>STAR</strong></a>) framework keeps your answers specific and grounded in real outcomes: set the Situation and Task briefly, detail the Actions you personally drove, and close with the measurable Result.<strong>&nbsp;</strong></p>
+
+
+
+<p class="wp-block-paragraph">As Paul advised, “<strong>Use ‘I’ instead of ‘we’ when sharing examples of the work you’ve done</strong>. When candidates say ‘we built this’ or ‘we achieved this,’ it’s hard to understand what the candidate’s individual contributions are.” In collaborative engineering cultures, sharing credit comes naturally, so pair team context with your own technical decisions to give the panel a full picture of what you bring.<br><br>Together with the technical depth you show in coding and system design rounds, crisp STAR stories demonstrate what you’ve built and shipped. The last piece is how you collaborate with the people building alongside you.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<h2 class="wp-block-heading">5. Collaborate like it’s a code review</h2>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<div class="wp-block-columns is-layout-flex wp-container-core-columns-is-layout-8f761849 wp-block-columns-is-layout-flex">
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<p class="wp-block-paragraph">Every engineer knows that shipping reliable software is a team effort involving peer engineers, product managers, designers, and security partners. That’s why, throughout your interviews, the panel is paying close attention to how you communicate,  and collaborate across functions. </p>
+</div>
+
+
+
+<div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b237c0958da8&quot;}" data-wp-interactive="core/image" data-wp-key="6b237c0958da8" class="wp-block-image alignright size-full wp-lightbox-container"><img loading="lazy" decoding="async" width="5368" height="3579" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on--click="actions.showLightbox" data-wp-on--load="callbacks.setButtonStyles" data-wp-on--pointerdown="actions.preloadImage" data-wp-on--pointerenter="actions.preloadImageWithDelay" data-wp-on--pointerleave="actions.cancelPreload" data-wp-on-window--resize="callbacks.setButtonStyles" src="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-5_DF25-SF-251015-AS100007-1.jpg?strip=all&#038;quality=95" alt="Two men sit across from each other at a wooden table in a bright atrium. One faces away, working on a laptop, while the other smiles and listens, hands clasped." class="wp-image-163177" style="aspect-ratio:3/2;object-fit:contain;object-position:88% 93%" srcset="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-5_DF25-SF-251015-AS100007-1.jpg 5368w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-5_DF25-SF-251015-AS100007-1.jpg?w=750&amp;h=500 750w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-5_DF25-SF-251015-AS100007-1.jpg?w=768&amp;h=512 768w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-5_DF25-SF-251015-AS100007-1.jpg?w=1536&amp;h=1024 1536w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-5_DF25-SF-251015-AS100007-1.jpg?w=2048&amp;h=1365 2048w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/Inline-Graphic-5_DF25-SF-251015-AS100007-1.jpg?w=150&amp;h=100 150w" sizes="auto, (max-width: 5368px) 100vw, 5368px" /><button
+			class="lightbox-trigger"
+			type="button"
+			aria-haspopup="dialog"
+			data-wp-bind--aria-label="state.thisImage.triggerButtonAriaLabel"
+			data-wp-init="callbacks.initTriggerButton"
+			data-wp-on--click="actions.showLightbox"
+			data-wp-style--right="state.thisImage.buttonRight"
+			data-wp-style--top="state.thisImage.buttonTop"
+		>
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg>
+		</button><figcaption class="wp-element-caption"><em>Image credit: Salesforce</em></figcaption></figure>
+</div>
+</div>
+
+
+
+<p class="wp-block-paragraph">As Lindsay pointed out, modern engineering impact goes well beyond working inside a single silo.</p>
+
+
+<div class="wp-block-quote-article" style=""><div class="wp-block-quote-social-wrapper"><figure class="wp-block-quote-article-quote">
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">Today, a force multiplier isn’t just someone who writes code faster. It’s someone who uses AI tools well to move faster, build fluency across the stack, and make an impact well beyond their core specialty.</p>
+</blockquote>
+<span class="citation-role"><strong>— Lindsay, Senior Talent Advisor, Technology Recruiting</strong></span>
+<div class="post__social post__social--v2 post__social--blockquote">
+
+	
+	<ul class="social-nav social-nav-v2">
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on LinkedIn (Opens in a new tab)"
+					href="http://www.linkedin.com/shareArticle?mini=true&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DLinkedIn%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;title=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" fill="none"><path d="M16.625 0H4.375A4.375 4.375 0 0 0 0 4.375v12.25A4.375 4.375 0 0 0 4.375 21h12.25A4.375 4.375 0 0 0 21 16.625V4.375A4.375 4.375 0 0 0 16.625 0ZM7 16.625H4.375V7H7v9.625ZM5.687 5.89a1.538 1.538 0 0 1-1.53-1.543c0-.852.685-1.544 1.53-1.544.846 0 1.532.692 1.532 1.544 0 .852-.685 1.543-1.532 1.543ZM17.5 16.625h-2.625v-4.903c0-2.947-3.5-2.724-3.5 0v4.903H8.75V7h2.625v1.544c1.222-2.262 6.125-2.43 6.125 2.167v5.914Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Twitter (Opens in a new tab)"
+					href="https://x.com/intent/tweet?text=Inside%20the%20Interview%3A%20Top%205%20Tips%20for%20Navigating%20the%20Software%20Engineering%20Hiring%20Process%20at%20Salesforce&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DTwitter%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;via=salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 32 32" height="32" width="32" fill="#032D60"><path fill="#032D60" d="M17.4 14.8 23 8.3h-1.3L16.8 14 13 8.3H8.5l5.9 8.5-5.9 6.8h1.3l5.1-6 4.1 6h4.5l-6.1-8.8zm-1.8 2.1-.6-.8-4.7-6.8h2l3.8 5.5.6.8 5 7.1h-2l-4.1-5.8z" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Facebook (Opens in a new tab)"
+					href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Fsalesforce-software-engineering-interview-tips%2F%3Futm_source%3DFacebook%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="none"><path d="M19 9.5a9.5 9.5 0 0 0-19 0c0 4.742 3.474 8.672 8.016 9.385v-6.639H5.604V9.5h2.412V7.407c0-2.38 1.418-3.696 3.588-3.696 1.04 0 2.127.185 2.127.185v2.338h-1.198c-1.18 0-1.549.733-1.549 1.484V9.5h2.635l-.421 2.746h-2.214v6.639C15.526 18.172 19 14.242 19 9.5Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+		
+		<li class="social-nav__item">
+			<button
+				class="copy-share js-copy-link"
+				aria-label="Copy link to clipboard"
+				href="#"
+				data-clipboard-text='"Inside the Interview: Top 5 Tips for Navigating the Software Engineering Hiring Process at Salesforce" https://www.salesforce.com/blog/salesforce-software-engineering-interview-tips/'
+			>
+				
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10" fill="none"><path d="M14.586.406h-3.667V2.24h3.667a2.758 2.758 0 0 1 2.75 2.75 2.758 2.758 0 0 1-2.75 2.75h-3.667v1.833h3.667a4.585 4.585 0 0 0 4.583-4.583A4.585 4.585 0 0 0 14.586.406Zm-5.5 7.334H5.419a2.758 2.758 0 0 1-2.75-2.75 2.758 2.758 0 0 1 2.75-2.75h3.667V.406H5.419A4.585 4.585 0 0 0 .836 4.99a4.585 4.585 0 0 0 4.583 4.583h3.667V7.74Zm-2.75-3.667h7.333v1.833H6.336V4.073Z" fill="#032D60" /></svg>
+			</button>
+		</li>
+	</ul>
+</div>
+</figure></div></div>
+
+
+<p class="wp-block-paragraph">To demonstrate that kind of cross-functional ownership during your interviews, approach your conversations the way you would a constructive pull request or request for comments review with future teammates:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Stay adaptable when feedback comes up:</strong> Stellar candidates handle critique constructively and stay curious when requirements shift mid-conversation. If an interviewer asks, <em>“What happens if traffic spikes 10x?”</em> treat it as a chance to solve the problem together.</li>
+
+
+
+<li><strong>Show cross-functional alignment:</strong> Share examples of partnering with product managers to scope a minimum viable product, stepping outside your core specialty to solve a full-stack bottleneck, resolving technical disagreements with peers using data, or mentoring teammates through code reviews.</li>
+
+
+
+<li><strong>Ask thoughtful questions:</strong> Remember that you’re interviewing us too, so save time at the end of every round for your own questions.
+<ul class="wp-block-list">
+<li>Paul’s advice: “<strong>Prepare</strong> <strong>four to five thoughtful questions</strong> ahead of time. Generally, two or three of those questions are answered during the course of the interview, so prepping four to five questions ensures you’ll have a couple left to ask at the end of the interview.”</li>
+
+
+
+<li>Ashley’s advice: “Ask targeted questions about deployment pipelines, testing culture, or the team’s toughest upcoming technical challenges <strong>show curiosity and help you figure out whether the team is the right fit</strong> for your goals.”</li>
+</ul>
+</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<h2 class="wp-block-heading">Ready to build where your impact multiplies?</h2>
+
+
+
+<p class="wp-block-paragraph">Strong interview preparation comes down to the same habits that make great software engineers: understanding the system first, clarifying edge cases and trade-offs, reviewing your own designs, committing your stories with context and detail, and collaborating openly.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Bringing those habits into every round shows you already operate like a Salesforce engineer and reflects the exact culture Muralidhar described at the start: spotting gaps, building solutions that elevate the people around you, and sharing them broadly so everyone moves faster. When you bring that mindset into your interviews, and onto your team, impact doesn’t stall at the individual level. It <em>multiplies</em>.</p>
+
+
+
+<p class="wp-block-paragraph">If you’re ready to take the next step, start with the <a href="https://trailhead.salesforce.com/content/learn/modules/strategies-for-successful-software-engineer-interviews-26">Strategies for a Successful Software Engineer Interview module</a> on Trailhead to review the full interview roadmap and earn your badge. Then, <a href="https://www.salesforce.com/company/careers/jobs/?team=Software+Engineering&amp;page=1">explore our open software engineering roles and apply today</a>. You’ve done the prep. Now it’s time to build what’s next!</p>
+
+
+
+<div class="layout-four wp-block-salesforce-blog-offer">
+	<div class="wp-block-offer__wrapper">
+
+		<div class="wp-block-offer__content">
+			<h2 class="wp-block-offer__title">We can&#8217;t wait to meet you!</h2>
+							<p class="wp-block-offer__description">Join our Talent Community and be the first to know about open roles, career tips, events happening near you, and much more.</p>
+			
+			
+							<div class="wp-block-button">
+					<a class="wp-block-button__link" target="_self" href="https://careers.mail.salesforce.com/wtlv2?cid=7017y00001QEfv7AAD&#038;utm_sourc%5B%E2%80%A6%5Dersite&#038;utm_campaign=global_tc_globallg&#038;utm_content=link&#038;_ga=2.48124647.1330779391.1752545366-1583299444.1752003170">Join today</a>
+				</div>
+					</div>
+
+		<div class="wp-block-offer__media">
+					</div>
+	</div>
+
+	
+			<!-- Standard Illustration -->
+		<img decoding="async" class="wp-block-offer__graphics wp-block-offer__illustration" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-illustration-layout-four.png" alt="">
+
+		<!-- Small Accent Illustration -->
+					<img decoding="async" class="wp-block-offer__graphics wp-block-offer__accent" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-accent-layout-four.png" alt="">
+		
+		<!-- Left Side Illustration -->
+		
+		<!-- Cloud Illustration -->
+					<img decoding="async" class="wp-block-offer__graphics wp-block-offer__cloud" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-cloud-layout-four.png" alt="">
+		
+	</div>
+
+
+
+<p class="wp-block-paragraph"><em>AI supported the writers and editors who created this article.</em></p>
+
+
+
+<p class="wp-block-paragraph"></p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://www.salesforce.com/blog/salesforce-software-engineering-interview-tips/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">163167</post-id>	</item>
+<item>
+		<title>Design Hierarchical Agent Networks That Scale</title>
+		<link>https://www.salesforce.com/blog/design-hierarchical-agent-networks/</link>
+					<comments>https://www.salesforce.com/blog/design-hierarchical-agent-networks/#respond</comments>
+		
+		<dc:creator><![CDATA[Scott Ratliff, Gulal Kumar]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 03:41:39 +0000</pubDate>
+				<guid isPermaLink="false">https://www.salesforce.com/?p=163156</guid>
+
+					<description><![CDATA[Learn how to eliminate context bloat, align multi-tier AI agents to business capabilities and govern with Agent Fabric.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Monolithic agents rarely begin as intentional design choices; they start as a scoped agent with a few tools, concise instructions, and clean execution. Then more requirements, more tools, and more instructions for edge cases are added. Before you know it, the agent has turned into an unwieldy monolith.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">A single monolithic agent is an issue because one agent has one context window shared across its instructions, actions, and tools. Every task’s intermediate results pile up in it and carry into the next. This means that the output of an order lookup is still taking up space when the agent moves on to billing, which can lead to context bloat and unpredictable results.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Because checking order status, entitlements, and billing history for the same customer can run independently, each of these tasks can and should get a fresh context window that is discarded once the task is done. Only the result needs to be carried across. This post explains how you can design a network of agents to handle multiple tasks at scale by making the best use of each agent’s context window to use only the context it needs.&nbsp;</p>
+
+
+
+<h2 id="h-understand-the-impact-of-context-bloat" class="wp-block-heading">Understand the impact of context bloat</h2>
+
+
+
+<p class="wp-block-paragraph">Whenever an agent receives a request, the model processes every single tool schema and instruction set in its context window. The more tools the agent has, the more tools are loaded in context. This could mean that hundreds or even thousands of irrelevant tokens are sent to the LLM as part of each request, which carries significant cost implications.</p>
+
+
+
+<p class="wp-block-paragraph">Cost is only part of the problem. “Context bloat” also contributes to measurable performance degradation. As the context window fills with tool schemas, instructions, and accumulated conversation history, response quality drops and latency climbs, because the model has to find the few relevant details among many irrelevant ones.</p>
+
+
+
+<p class="wp-block-paragraph">Eventually, instruction paralysis sets in. Overlapping tool definitions and conflicting rules create ambiguity for the model. The agent can misinterpret intent, and sometimes choose the wrong action entirely. To prevent this from happening, you can employ a multi-tier network of focused agents with their own tools and context.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">This also solves a major maintainability problem. In a single monolithic agent, any small change to an instruction risks breaking how the agent responds. You end up running end-to-end tests across the entire agent after every tweak. Separating work into a multi-tier network removes this bottleneck. Each agent stays small, focused, and individually testable. When you update a rule or add a new capability, you modify only that agent.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Note: Three tiers is a starting point, not a ceiling. If a single domain outgrows the three to five specialist agents a broker can manage comfortably, you can add another layer of brokers between the strategic orchestrator and the specialist agents.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="Multi-Agent Architecture | Architect Insights" width="500" height="281" src="https://www.youtube.com/embed/hw7WaXhptGI?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<h2 class="wp-block-heading">Isolate tools and context with a multi-tier agent hierarchy</h2>
+
+
+
+<p class="wp-block-paragraph">A basic two-tier model is often the next step. In a two-tier model, you place a single orchestration agent directly in front of a few specialist agents. This approach works for small projects, but it breaks down rapidly at enterprise scale.</p>
+
+
+
+<p class="wp-block-paragraph">When you scale to ten or more agents, that orchestrator must parse the instructions and agent cards of all connected agents on every incoming request. Now the orchestrator agent itself becomes the bottleneck and suffers from the same token waste and latency problems as the single monolithic agent.</p>
+
+
+
+<h4 id="h-a-two-tier-solution-does-not-address-this-scaling-issue-instead-you-need-to-distribute-routing-logic-across-three-tiers" class="wp-block-heading">A two-tier solution does not address this scaling issue. Instead, you need to distribute routing logic across three tiers.</h4>
+
+
+
+<ol class="wp-block-list">
+<li><strong>Strategic orchestrator:</strong> Sitting at the top, this agent handles user intent and tracks macro state. Since it carries zero execution tools and only talks to a few middle-tier brokers, its prompt stays lean and fast. It checks three or four high-level paths instead of juggling dozens of individual agents.</li>
+
+
+
+<li><strong>Domain brokers:</strong> Positioned in the middle tier, these agents serve as dedicated traffic controllers for specific business areas like Order Management, Returns, or Billing. They don&#8217;t run tools themselves. Instead, they manage a tight group of three to five specialist agents or brokers and handle routing strictly inside their domain.</li>
+
+
+
+<li><strong>Specialist agents:</strong> These agents handle specific tools and tasks, keeping their toolset minimal and instructions strictly tuned to one job.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Putting domain brokers in the middle tier helps ensure no single agent ever processes more than a few schemas at a time. Token usage drops, latency decreases (independent tasks can run in parallel), and routing becomes predictable and reliable.</p>
+
+
+
+<div class="layout-one wp-block-salesforce-blog-offer">
+	<div class="wp-block-offer__wrapper">
+
+		<div class="wp-block-offer__content">
+			<h2 class="wp-block-offer__title">MuleSoft Blueprint for the Agentic Enterprise</h2>
+							<p class="wp-block-offer__description">AI agents are only as effective as the enterprise systems and data they can safely access. This guide outlines the architectural blueprint for using MuleSoft to connect, manage, and scale intelligent agents across your organization.</p>
+			
+			
+							<div class="wp-block-button">
+					<a class="wp-block-button__link" target="_self" href="https://architect.salesforce.com/docs/architect/fundamentals/guide/mulesoft-architecting-agentic-enterprise">Explore the fundamentals</a>
+				</div>
+					</div>
+
+		<div class="wp-block-offer__media">
+					</div>
+	</div>
+
+			<div class="wp-block-offer__graphics wp-block-offer__contour"></div>
+	
+			<!-- Standard Illustration -->
+		<img decoding="async" class="wp-block-offer__graphics wp-block-offer__illustration" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-illustration-layout-one.png" alt="">
+
+		<!-- Small Accent Illustration -->
+					<img decoding="async" class="wp-block-offer__graphics wp-block-offer__accent" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-accent-layout-one.png" alt="">
+		
+		<!-- Left Side Illustration -->
+		
+		<!-- Cloud Illustration -->
+					<img decoding="async" class="wp-block-offer__graphics wp-block-offer__cloud" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-cloud-layout-one.png" alt="">
+		
+	</div>
+
+
+
+<h1 class="wp-block-heading">Design your agent network around business capabilities</h1>
+
+
+
+<p class="wp-block-paragraph">When you start grouping specialized agents, it’s tempting to organize them by corporate department: a sales agent, a marketing agent, and a support agent that mirror the company’s current org chart. This is <a href="https://en.wikipedia.org/wiki/Conway%27s_law">Conway’s law</a> at work.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Your software architecture ends up copying your organization’s communication lines. The problem is that org charts change constantly, while the capabilities underneath them (checking order status, processing a return, verifying entitlement) stay remarkably stable. Group your agents around those capabilities, not around who owns them this year.</p>
+
+
+
+<p class="wp-block-paragraph">Equally important, designing your specialized agents based on departments undermines reusability. If you bury return instructions inside a support agent, another team cannot reuse that reasoning. You could end up copying and pasting the instructions and guardrails into multiple agents.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">Aligning domain brokers to stable business capabilities turns specialized tasks into shared enterprise services. An order management domain broker routes requests directly to a dedicated return specialist agent, making that agent cleanly accessible across sales, service, or billing workflows. Your middle tier remains largely unaffected by corporate restructures, while your underlying tool logic stays clean, isolated, and reusable.</p>
+
+
+
+<h2 class="wp-block-heading">Use Agent Fabric to control agent networks</h2>
+
+
+
+<p class="wp-block-paragraph">Designing, building, and running a three-tier hierarchy requires infrastructure that manages routing, protocol translation, and runtime governance. Without a dedicated control plane, a network of dozens of specialized agents can solve the context bloat problem, but it can also lead to fragmented deployments and security blind spots. Agent Fabric enables you to manage, route, and observe multi-agent networks from a single control plane.</p>
+
+
+
+<p class="wp-block-paragraph">Agent Fabric uses a declarative, specification-first model. You write your network topology in a clean agent-network.yaml file inside <a href="https://docs.mulesoft.com/agent-network/latest/af-define-your-agent-network-specification#define-acb-ide">Anypoint Code Builder</a>. This metadata descriptor defines your strategic orchestrator, domain brokers in your agent network project.</p>
+
+
+
+<p class="wp-block-paragraph">Underneath the declarative layer, Agent Fabric relies on open protocols to standardize communication. It uses the Model Context Protocol (MCP) when an agent connects to external tools and databases. It uses the Agent2Agent (A2A) protocol when agents delegate tasks to other agents. Standardizing on MCP and A2A helps minimize custom point-to-point integration code across your network.</p>
+
+
+
+<h4 id="h-to-manage-runtime-operations-agent-fabric-implements-four-core-pillars" class="wp-block-heading">To manage runtime operations, Agent Fabric implements four core pillars:</h4>
+
+
+
+<ul class="wp-block-list">
+<li>First, the Agent Registry catalogs every agent, MCP server, and LLM asset on Anypoint Exchange. This universal catalog helps prevent duplicate development and lets orchestrators discover available capabilities dynamically.</li>
+
+
+
+<li>Second, the Agent Broker acts as an intelligent routing engine. It receives goals from a strategic orchestrator, decomposes intent, and routes tasks down to domain brokers and specialized agents.</li>
+
+
+
+<li>Third, the <a href="https://www.salesforce.com/blog/mulesoft-omni-gateway-agentic-ai-governance/">Omni Gateway</a> handles governance. The gateway intercepts traffic to enforce schema validation, personally identifiable information (PII) masking, rate limits, and token caps. It also manages end-user identity propagation using OAuth token exchange across multi-agent hops.</li>
+
+
+
+<li>Fourth, <a href="https://docs.mulesoft.com/agent-fabric/agent-viz-overview">Agent Visualizer</a> provides real-time observability. It renders interactive topology maps, traces agent decision paths, and captures <a href="https://docs.mulesoft.com/mule-runtime/latest/otel-support">OpenTelemetry</a> metrics. This gives you full visibility into latency bottlenecks, token consumption, and execution trace paths.</li>
+</ul>
+
+
+
+<div class="layout-astro wp-block-salesforce-blog-related-trail">
+
+	<img decoding="async" class="related-trail__illustration related-trail__cloud" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/related-trail-cloud-layout-astro.png" alt="">
+
+	
+	<img decoding="async" class="related-trail__illustration related-trail__background" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/related-trail-background-layout-astro.png" alt="">
+
+	<div class="related-trail__wrapper">
+		<div class="related-trail__content">
+			
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 345.8 82.8" aria-hidden="true" class="related-trail__logo"><path fill="#1d3767" d="M96.6 33h9v22.6h4.8V33h8.8v-4.3H96.6zm49.8 5.3c0-5.7-3.6-9.6-10.8-9.6H127v27h4.8v-7.9h3l2.3-.1 5.7 8h5.6l-7-9.2c3.4-1.6 5-4.5 5-8.2zm-11.1 5.3h-3.6V33h3.6c4.4 0 6 2.3 6 5.3s-1.6 5.3-6 5.3zm30.8-15.2-12.6 27.2h5l2.3-5.3h11.6l2.4 5.3h5l-12.6-27.1zm-3.6 18 4.1-9.2 4.1 9.3zm25.2-17.7h4.8v27h-4.8zm20.7 0h-4.8v27h17.6v-4.4h-12.8zm38.4 12.1h-13.2V28.7H229v27h4.7V45h13.2v10.6h4.7V28.7h-4.7zm15.9 14.8h17.5v-4.4h-12.7v-6.4H279v-4.2h-11.5v-7.5h12.7v-4.4h-17.5zm36.9-27.2L287 55.6h5l2.3-5.3H306l2.4 5.3h5l-12.6-27.1zm-3.6 18 4.1-9.2 4.1 9.3zm35.4-17.7h-10.2v27h10.2c8.2 0 14.4-5.9 14.4-13.6s-6-13.4-14.4-13.4zm0 22.6H326V33h5.4a9.1 9.1 0 1 1 0 18.1z" /><path fill="#1d315f" d="M43 82.8h.1a74 74 0 0 0 38.5-12.3 3 3 0 0 0 1.3-2.4v-6A66.2 66.2 0 0 0 42.5.2a3 3 0 0 0-2.3 0A66.2 66.2 0 0 0 0 62.2V68a3 3 0 0 0 1.2 2.4 74 74 0 0 0 40.2 12.4z" /><path fill="#8ed1f4" d="M13.8 51.8a.3.3 0 0 0 0-.1L33 23.6a3.1 3.1 0 0 1 .8-.8 3 3 0 0 1 4 .8l9.5 13.8 3.5-5a3 3 0 0 1 4.9 0L69 51.6a.3.3 0 0 1 .1.3h7C70.7 17.7 43.7 7.2 41.4 6.2c0 0-11.2 4-21.2 16A59.6 59.6 0 0 0 6.8 51.8zm21.7-21.3z" /><path fill="#aa76b3" d="m62 51.9-8.7-12.6-4.2 6.1 4.8 6.4z" /><path fill="#722a87" d="m49 45.4-4.4 6.4H54z" /><path fill="#8ed1f4" d="m37 32.6-1.5-2.1z" /><path fill="#aa76b3" d="m28 41.4 7.6 10.4h1.8l6.4-9.2-6.8-10-1.5-2.1z" /><path fill="#722a87" d="m28 41.4-7 10.4h14.6z" /><path fill="#069a49" d="M43.8 72.5a1.8 1.8 0 0 0-1-2.4L40.1 69a8.2 8.2 0 0 1-1-.5 7.8 7.8 0 0 1-2.4-10.7H6a44 44 0 0 0-.2 4.4v4.4A70 70 0 0 0 26 75a70 70 0 0 0 15.2 2l2.4-4.3zm33-14.8H44.3l-2.5 3a1.7 1.7 0 0 0-.2.5 1.8 1.8 0 0 0 1 2.3l2.7 1.2.7.4a7.8 7.8 0 0 1 3 10.6l-.5.9 4.8-.8a70.7 70.7 0 0 0 8.4-2.2l1.3-.4a70.9 70.9 0 0 0 14-6.7v-8.8z" /><path fill="#fff" d="m46 65-.7-.3-2.7-1.2a1.8 1.8 0 0 1-1-2.4 1.7 1.7 0 0 1 .2-.4l2.5-3h-7.6A7.8 7.8 0 0 0 39 68.4a8.2 8.2 0 0 0 1 .5l2.7 1.2a1.8 1.8 0 0 1 1 2.4l-.1.2-2.5 4.3a52.5 52.5 0 0 0 7.2-.4l.5-.9A7.8 7.8 0 0 0 46 65.1z" /><path fill="#157139" d="M56.9 67.3h8.8l-4.4-5zM23 71h9l-4.5-5.1zm-4.1-10.4-4.5 5h8.9z" /></svg>
+			<h2 class="wp-block-related-trail__title">Build and Govern Your Agentic Enterprise</h2>
+			<p> Understand how leading enterprises are operationalizing multi-agent orchestration at scale.</p>
+			
+
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://trailhead.salesforce.com/content/learn/trails/agentic-integration-platform-orchestration">Start learning</a></div>
+
+		</div>
+		<div class="related-trail__mock">
+			<div class="related-trail__points">+7,900 points</div>
+			<div class="related-trail__eyebrow">Trail</div>
+			<p class="related-trail__trail-title h3">Integration &amp; Platform Orchestration for the Agentic Era</p>
+			<p class="related-trail__trail-description"></p>
+			<div class="related-trail__actions">
+				<div class="related-trail__action">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 10 10" aria-hidden="true"><path fill="#747474" fill-rule="evenodd" d="m4.93.69.88 2.88c.04.12.16.18.27.18h2.89c.29 0 .4.38.17.56L6.79 6.04c-.1.07-.13.2-.1.32l1.12 2.96c.08.27-.2.5-.44.33L4.85 7.77c-.1-.08-.23-.08-.34 0L1.97 9.65a.29.29 0 0 1-.45-.33L2.6 6.36a.3.3 0 0 0-.1-.32L.17 4.3c-.23-.18-.1-.56.17-.56h2.89c.13 0 .23-.04.27-.18l.9-2.9c.08-.27.46-.25.54.02Z" clip-rule="evenodd" /></svg>
+</div>
+				<div class="related-trail__action">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 9 5" aria-hidden="true"><path fill="#747474" d="M4.16 4.5.26 0h7.8l-3.9 4.5Z" /></svg>
+</div>
+			</div>
+		</div>
+	</div>
+
+	<img decoding="async" class="related-trail__illustration related-trail__foreground" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/related-trail-foreground-layout-astro.png" alt="">
+	<img decoding="async" class="related-trail__illustration related-trail__parks" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/related-trail-parks-layout-astro.png" alt="">
+
+</div>
+
+
+
+<h1 class="wp-block-heading">Replace your monolithic agents with composable networks today</h1>
+
+
+
+<p class="wp-block-paragraph">To deliver production-grade AI systems, you must replace bloated monoliths with clean, composable agent networks.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Start your journey today with these three tasks:</strong></p>
+
+
+
+<ol class="wp-block-list">
+<li><strong>Audit agent context boundaries:</strong> Identify overloaded orchestrators, separate execution tools into single-purpose specialist agents, and group related capabilities under middle-tier domain brokers.</li>
+
+
+
+<li><strong>Decouple topology from application code with declarative specs</strong>: Employ well-known protocols like MCP and A2A to standardize task delegation across tiers. Define strategic orchestrators and domain brokers in YAML. </li>
+
+
+
+<li><strong>Enforce centralized gateway governance</strong>: Build your agent network and deploy runtime policies for PII masking, token caps, and identity propagation across agent boundaries.</li>
+</ol>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://www.salesforce.com/blog/design-hierarchical-agent-networks/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">163156</post-id>	</item>
+<item>
+		<title>Connect Customers&#8217; Personal Agents to Salesforce With a Gateway</title>
+		<link>https://www.salesforce.com/blog/personal-agent-protocol-gateway/</link>
+					<comments>https://www.salesforce.com/blog/personal-agent-protocol-gateway/#respond</comments>
+		
+		<dc:creator><![CDATA[Miriam McCabe]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 03:20:03 +0000</pubDate>
+				<guid isPermaLink="false">https://www.salesforce.com/?p=163151</guid>
+
+					<description><![CDATA[Learn how the Personal Agent Protocol works, why to add a gateway, and what your org sees when a customer's personal agent acts.]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Customers have been able to point an AI agent at your website for some time. Until now, you’ve had two responses: block it, or, if customers agreed to this, let it log in with their password and act on their behalf.</p>
+
+
+
+<p class="wp-block-paragraph">The <a href="https://personalagentprotocol.org/">Personal Agent Protocol</a>, known as Poppy, is an open specification for a third response. It defines how your company can give a customer&#8217;s personal agent limited, revocable access without sharing a password. Note that here, a <em>personal agent</em> refers to an agent that an individual uses to manage their <em>personal</em> tasks, such as booking a vacation or checking an order status. The new <a href="https://help.salesforce.com/s/articleView?id=release-notes.rn_headless_toolkit_app_home.htm&amp;release=264&amp;type=5">Headless Toolkit App</a> uses the same term differently: there, a <em>personal agent</em> is an AI assistant that an employee uses to get their own work done in Salesforce, such as using Claude to manage a deal.</p>
+
+
+
+<p class="wp-block-paragraph">The Architect Relations team wanted to explore how Poppy works with Salesforce, so we built the company side: a gateway, an Experience Cloud site with an <a href="https://help.salesforce.com/s/articleView?id=service.service_agent_overview.htm&amp;type=5">Agentforce Service Agent</a>, an <a href="https://help.salesforce.com/s/articleView?id=xcloud.external_client_apps.htm&amp;type=5">external client app</a> in a Salesforce trial org, and a test personal agent.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">This post covers what the gateway owns, what happens in Salesforce, and how to capture that a personal agent acted on behalf of a customer. For the strategic considerations behind designing for agents your customers are bringing, read <a href="https://www.salesforce.com/blog/channel-architecture-personal-ai-agents/">Prepare Your Channel Architecture for Personal AI Agents</a>.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="Connect Personal AI Agents to Agentforce Using Personal Agent Protocol (Poppy) | AIforce in Action" width="500" height="281" src="https://www.youtube.com/embed/fYB2_2OREps?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<h2 id="h-understand-how-a-poppy-request-works" class="wp-block-heading">Understand how a Poppy request works</h2>
+
+
+
+<p class="wp-block-paragraph">Poppy defines four roles: the user, the user&#8217;s personal agent, the company, and a company agent that can answer on the company&#8217;s behalf. That company agent is represented by an Agentforce Service Agent in the test setup.</p>
+
+
+
+<p class="wp-block-paragraph">Take a customer who asks their agent about an order that hasn&#8217;t arrived. Their personal agent fetches a <code>poppy.json</code> discovery file that the gateway hosts on your domain. The file tells the agent where your interfaces live and which OAuth server issues tokens. Using that data, the agent opens a session that starts unauthenticated, which gives access to only public information. Every request carries a signed <code>Poppy-Session</code> header that names the session and a user ID that is different at each company.</p>
+
+
+
+<p class="wp-block-paragraph">To see the order, the agent asks for access to scopes you define, such as orders and cases. To authenticate and authorize the scopes, the customer signs in on your page and approves them, and your authorization server issues the agent its tokens.&nbsp;</p>
+
+
+
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b237c096382a&quot;}" data-wp-interactive="core/image" data-wp-key="6b237c096382a" class="wp-block-image aligncenter size-full is-resized wp-lightbox-container"><img loading="lazy" decoding="async" width="1600" height="1500" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on--click="actions.showLightbox" data-wp-on--load="callbacks.setButtonStyles" data-wp-on--pointerdown="actions.preloadImage" data-wp-on--pointerenter="actions.preloadImageWithDelay" data-wp-on--pointerleave="actions.cancelPreload" data-wp-on-window--resize="callbacks.setButtonStyles" src="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/flow.png?strip=all&#038;quality=95" alt="" class="wp-image-163152" style="width:524px;height:auto" srcset="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/flow.png 1600w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/flow.png?w=533&amp;h=500 533w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/flow.png?w=768&amp;h=720 768w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/flow.png?w=1536&amp;h=1440 1536w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/12/flow.png?w=150&amp;h=141 150w" sizes="auto, (max-width: 1600px) 100vw, 1600px" /><button
+			class="lightbox-trigger"
+			type="button"
+			aria-haspopup="dialog"
+			data-wp-bind--aria-label="state.thisImage.triggerButtonAriaLabel"
+			data-wp-init="callbacks.initTriggerButton"
+			data-wp-on--click="actions.showLightbox"
+			data-wp-style--right="state.thisImage.buttonRight"
+			data-wp-style--top="state.thisImage.buttonTop"
+		>
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg>
+		</button><figcaption class="wp-element-caption">The Poppy sequence from discovery to disconnect.</figcaption></figure>
+
+
+
+<p class="wp-block-paragraph">The agent&#8217;s <code>client_id</code> is a URL that points to a metadata document with its public keys. On every token request, the agent signs with its private key, and the gateway checks that signature against the published keys, so the agent does not have to be registered with you.</p>
+
+
+
+<h2 class="wp-block-heading">Implement the company side of the protocol in a gateway in front of your org</h2>
+
+
+
+<p class="wp-block-paragraph">For most Salesforce customers, the natural place to implement the gateway layer is MuleSoft. On <a href="https://www.salesforce.com/blog/mulesoft-omni-gateway-agentic-ai-governance/">Omni Gateway</a>, the included policies cover rate limiting and standard JSON Web Token (JWT) validation, but verifying a key chain discovered per caller needs a custom policy built with the <a href="https://docs.mulesoft.com/pdk/latest/policies-pdk-overview">Policy Development Kit</a>. The authorization server, consent page, and grant store sit behind the gateway as an application you build there.</p>
+
+
+
+<p class="wp-block-paragraph">Regardless of where you host the authorization server, the Poppy-specific work is custom code. This is logical given that version 1.0 of the protocol was published on November 14, 2026. In our proof-of-concept build, we built the gateway as a standalone TypeScript application instead of on Omni Gateway. Verifying agents and sessions took about 420 lines of TypeScript, and the whole flow about 1,000. For a proof of concept, building the gateway ourselves on our own domain kept the flow in one place and was quickest to stand up.</p>
+
+
+
+<p class="wp-block-paragraph">The gateway is also where you protect the channel. Rate-limit each agent by its <code>client_id</code>, give agent traffic its own capacity so one runaway agent can&#8217;t consume the API allocation your site depends on, and require idempotency keys on order and case writes so a retrying agent doesn&#8217;t create the same record twice.</p>
+
+
+
+<div class="layout-one wp-block-salesforce-blog-offer">
+	<div class="wp-block-offer__wrapper">
+
+		<div class="wp-block-offer__content">
+			<h2 class="wp-block-offer__title">Build a custom Omni Gateway policy</h2>
+							<p class="wp-block-offer__description">Learn how the Policy Development Kit lets you write custom policies for a gateway.</p>
+			
+			
+							<div class="wp-block-button">
+					<a class="wp-block-button__link" target="_self" href="https://docs.mulesoft.com/pdk/latest/policies-pdk-overview">Get the guide</a>
+				</div>
+					</div>
+
+		<div class="wp-block-offer__media">
+					</div>
+	</div>
+
+			<div class="wp-block-offer__graphics wp-block-offer__contour"></div>
+	
+			<!-- Standard Illustration -->
+		<img decoding="async" class="wp-block-offer__graphics wp-block-offer__illustration" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-illustration-layout-one.png" alt="">
+
+		<!-- Small Accent Illustration -->
+					<img decoding="async" class="wp-block-offer__graphics wp-block-offer__accent" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-accent-layout-one.png" alt="">
+		
+		<!-- Left Side Illustration -->
+		
+		<!-- Cloud Illustration -->
+					<img decoding="async" class="wp-block-offer__graphics wp-block-offer__cloud" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/offer-block/offer-cloud-layout-one.png" alt="">
+		
+	</div>
+
+
+
+<h2 class="wp-block-heading">Use one external client app when you can&#8217;t register every agent</h2>
+
+
+
+<p class="wp-block-paragraph">A customer&#8217;s personal agent can come from anywhere: a major platform such as OpenAI or Anthropic, or a custom agent someone built that conforms to the protocol. You can&#8217;t know them all in advance, so you can&#8217;t preregister each one as an external client app.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">In this setup, Salesforce needs only one external client app for the gateway, and the gateway decides which agents to trust. Dynamic client registration doesn&#8217;t solve this problem either: the Salesforce OpenID Connect dynamic client registration needs an initial access token, creates connected apps with a client secret, and stops at 100 registered clients, which rules it out at enterprise scale.</p>
+
+
+
+<p class="wp-block-paragraph">The Headless Toolkit App covers the opposite case: agents you know about in advance. An admin registers the agent, the Headless Toolkit App creates the external client app, and the admin scopes the agent&#8217;s access. This works well for the agents you deploy inside your company.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">When a customer’s personal agent asks to sign in, the gateway sends the customer through the Experience Cloud site login via that one app and keeps the customer&#8217;s Salesforce token server-side. Every call then runs as that Experience Cloud user. The gateway starts the Agentforce Service Agent&#8217;s session through the Agent API with the customer&#8217;s own token, so the agent runs as the customer and sees only the customer&#8217;s records.&nbsp;</p>
+
+
+
+<p class="wp-block-paragraph">By default the Agent API runs an agent as its own agent user. Passing the customer&#8217;s token with <code>bypassUser set to false</code> makes the agent run as the customer instead, which is why a case it opens belongs to the customer. The gateway uses the same external client app so there is still one external client app. The gateway checks the Poppy scope, such as orders or cases, on every request. Salesforce then applies the signed-in customer&#8217;s own access, so sharing decides which orders and cases the agent can see. </p>
+
+
+
+<div class="layout-astro wp-block-salesforce-blog-related-trail">
+
+	<img decoding="async" class="related-trail__illustration related-trail__cloud" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/related-trail-cloud-layout-astro.png" alt="">
+
+	
+	<img decoding="async" class="related-trail__illustration related-trail__background" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/related-trail-background-layout-astro.png" alt="">
+
+	<div class="related-trail__wrapper">
+		<div class="related-trail__content">
+			
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 345.8 82.8" aria-hidden="true" class="related-trail__logo"><path fill="#1d3767" d="M96.6 33h9v22.6h4.8V33h8.8v-4.3H96.6zm49.8 5.3c0-5.7-3.6-9.6-10.8-9.6H127v27h4.8v-7.9h3l2.3-.1 5.7 8h5.6l-7-9.2c3.4-1.6 5-4.5 5-8.2zm-11.1 5.3h-3.6V33h3.6c4.4 0 6 2.3 6 5.3s-1.6 5.3-6 5.3zm30.8-15.2-12.6 27.2h5l2.3-5.3h11.6l2.4 5.3h5l-12.6-27.1zm-3.6 18 4.1-9.2 4.1 9.3zm25.2-17.7h4.8v27h-4.8zm20.7 0h-4.8v27h17.6v-4.4h-12.8zm38.4 12.1h-13.2V28.7H229v27h4.7V45h13.2v10.6h4.7V28.7h-4.7zm15.9 14.8h17.5v-4.4h-12.7v-6.4H279v-4.2h-11.5v-7.5h12.7v-4.4h-17.5zm36.9-27.2L287 55.6h5l2.3-5.3H306l2.4 5.3h5l-12.6-27.1zm-3.6 18 4.1-9.2 4.1 9.3zm35.4-17.7h-10.2v27h10.2c8.2 0 14.4-5.9 14.4-13.6s-6-13.4-14.4-13.4zm0 22.6H326V33h5.4a9.1 9.1 0 1 1 0 18.1z" /><path fill="#1d315f" d="M43 82.8h.1a74 74 0 0 0 38.5-12.3 3 3 0 0 0 1.3-2.4v-6A66.2 66.2 0 0 0 42.5.2a3 3 0 0 0-2.3 0A66.2 66.2 0 0 0 0 62.2V68a3 3 0 0 0 1.2 2.4 74 74 0 0 0 40.2 12.4z" /><path fill="#8ed1f4" d="M13.8 51.8a.3.3 0 0 0 0-.1L33 23.6a3.1 3.1 0 0 1 .8-.8 3 3 0 0 1 4 .8l9.5 13.8 3.5-5a3 3 0 0 1 4.9 0L69 51.6a.3.3 0 0 1 .1.3h7C70.7 17.7 43.7 7.2 41.4 6.2c0 0-11.2 4-21.2 16A59.6 59.6 0 0 0 6.8 51.8zm21.7-21.3z" /><path fill="#aa76b3" d="m62 51.9-8.7-12.6-4.2 6.1 4.8 6.4z" /><path fill="#722a87" d="m49 45.4-4.4 6.4H54z" /><path fill="#8ed1f4" d="m37 32.6-1.5-2.1z" /><path fill="#aa76b3" d="m28 41.4 7.6 10.4h1.8l6.4-9.2-6.8-10-1.5-2.1z" /><path fill="#722a87" d="m28 41.4-7 10.4h14.6z" /><path fill="#069a49" d="M43.8 72.5a1.8 1.8 0 0 0-1-2.4L40.1 69a8.2 8.2 0 0 1-1-.5 7.8 7.8 0 0 1-2.4-10.7H6a44 44 0 0 0-.2 4.4v4.4A70 70 0 0 0 26 75a70 70 0 0 0 15.2 2l2.4-4.3zm33-14.8H44.3l-2.5 3a1.7 1.7 0 0 0-.2.5 1.8 1.8 0 0 0 1 2.3l2.7 1.2.7.4a7.8 7.8 0 0 1 3 10.6l-.5.9 4.8-.8a70.7 70.7 0 0 0 8.4-2.2l1.3-.4a70.9 70.9 0 0 0 14-6.7v-8.8z" /><path fill="#fff" d="m46 65-.7-.3-2.7-1.2a1.8 1.8 0 0 1-1-2.4 1.7 1.7 0 0 1 .2-.4l2.5-3h-7.6A7.8 7.8 0 0 0 39 68.4a8.2 8.2 0 0 0 1 .5l2.7 1.2a1.8 1.8 0 0 1 1 2.4l-.1.2-2.5 4.3a52.5 52.5 0 0 0 7.2-.4l.5-.9A7.8 7.8 0 0 0 46 65.1z" /><path fill="#157139" d="M56.9 67.3h8.8l-4.4-5zM23 71h9l-4.5-5.1zm-4.1-10.4-4.5 5h8.9z" /></svg>
+			<h2 class="wp-block-related-trail__title">Get hands-on with external client apps</h2>
+			<p>Create an external client app and learn how its OAuth settings control what a connecting client can do.</p>
+			
+
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics">Start learning</a></div>
+
+		</div>
+		<div class="related-trail__mock">
+			<div class="related-trail__points">+300 points</div>
+			<div class="related-trail__eyebrow">Badge</div>
+			<p class="related-trail__trail-title h3">External Client App Basics</p>
+			<p class="related-trail__trail-description"></p>
+			<div class="related-trail__actions">
+				<div class="related-trail__action">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 10 10" aria-hidden="true"><path fill="#747474" fill-rule="evenodd" d="m4.93.69.88 2.88c.04.12.16.18.27.18h2.89c.29 0 .4.38.17.56L6.79 6.04c-.1.07-.13.2-.1.32l1.12 2.96c.08.27-.2.5-.44.33L4.85 7.77c-.1-.08-.23-.08-.34 0L1.97 9.65a.29.29 0 0 1-.45-.33L2.6 6.36a.3.3 0 0 0-.1-.32L.17 4.3c-.23-.18-.1-.56.17-.56h2.89c.13 0 .23-.04.27-.18l.9-2.9c.08-.27.46-.25.54.02Z" clip-rule="evenodd" /></svg>
+</div>
+				<div class="related-trail__action">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewbox="0 0 9 5" aria-hidden="true"><path fill="#747474" d="M4.16 4.5.26 0h7.8l-3.9 4.5Z" /></svg>
+</div>
+			</div>
+		</div>
+	</div>
+
+	<img decoding="async" class="related-trail__illustration related-trail__foreground" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/related-trail-foreground-layout-astro.png" alt="">
+	<img decoding="async" class="related-trail__illustration related-trail__parks" src="https://www.salesforce.com/blog/wp-content/themes/salesforce-blog/dist/images/related-trail-parks-layout-astro.png" alt="">
+
+</div>
+
+
+
+<h2 class="wp-block-heading">Stamp the agent on the records it creates</h2>
+
+
+
+<p class="wp-block-paragraph">Salesforce never knows it&#8217;s talking to your customer&#8217;s personal agent, because nobody registered it. It sees the customer, an Experience Cloud user tied to a Contact and Account, signed in through your one external client app. A case the agent opened looks exactly like a case the customer opened on your site, and so does every login and API event.</p>
+
+
+
+<p class="wp-block-paragraph">If you need to tell them apart, build it in. The agent&#8217;s identity lives in the gateway grant, which is also your consent and audit record. Have the gateway pass the agent&#8217;s <code>client_id</code> and name to the Service Agent as session variables, and have the action that opens the case hand them to an Apex method that stamps them on the record. </p>
+
+
+
+<p class="wp-block-paragraph">The Agent API only sets variables marked <code>external</code>, and Agent Script publishes variables as <code>internal</code> by default, so change the visibility in the bot version metadata and check it after every publish. In our build we created two text fields on Case, a read-only section on the Case layout, and one extra input pair on the action. A blank field usually means the customer opened the case herself.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="Identify a Personal Agent on a Salesforce Case | AIforce in Action" width="500" height="281" src="https://www.youtube.com/embed/3VlyDy25JwM?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<p class="wp-block-paragraph">Passing the <code>client_id</code> and name into the Case gives your reports, any rules in Flow or Apex, and your service reps something to act on. </p>
+
+
+
+<h2 class="wp-block-heading">Let your customers bring their personal agents</h2>
+
+
+
+<p class="wp-block-paragraph">If your customers want to use personal agents, you can now let them. Put a gateway in front of your org to handle the protocol and verify each agent. Connect it through one external client app so every call runs as the signed-in customer and sharing stays within your security boundary. Stamp the agent&#8217;s <code>client_id</code> on the records it creates so you can see what it did. </p>
+
+
+
+<h2 class="wp-block-heading">Where to go from here</h2>
+
+
+
+<ul class="wp-block-list">
+<li>Explore custom policies with the <a href="https://docs.mulesoft.com/pdk/latest/policies-pdk-overview">Omni Gateway Policy Development Kit</a>.</li>
+
+
+
+<li>Complete <a href="https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics">External Client App Basics</a> on Trailhead.</li>
+
+
+
+<li>Read <a href="https://www.salesforce.com/blog/headless-trust-model-agentic-architecture/">Headless Doesn&#8217;t Mean Ungoverned: How Trust Works When Agents Call Salesforce</a>.</li>
+</ul>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://www.salesforce.com/blog/personal-agent-protocol-gateway/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">163151</post-id>	</item>
+<item>
+		<title>Fix Your Broken Workflows Before You Put AI Agents to Work</title>
+		<link>https://www.salesforce.com/blog/fix-your-broken-workflows-before-you-put-ai-agents-to-work/</link>
+					<comments>https://www.salesforce.com/blog/fix-your-broken-workflows-before-you-put-ai-agents-to-work/#respond</comments>
+		
+		<dc:creator><![CDATA[Divyanshi]]></dc:creator>
+		<pubDate>Thu, 17 Dec 2026 01:12:21 +0000</pubDate>
+				<guid isPermaLink="false">https://www.salesforce.com/?p=161305</guid>
+
+					<description><![CDATA[Every organization operates on two completely distinct levels: the ideal workflow carefully documented in executive slide decks, and the daily reality on the ground. When your frontline teams sit down to process an&#8230;]]></description>
+										<content:encoded><![CDATA[
+<figure data-wp-context="{&quot;imageId&quot;:&quot;6b237c0969fc4&quot;}" data-wp-interactive="core/image" data-wp-key="6b237c0969fc4" class="wp-block-image size-large wp-lightbox-container"><img loading="lazy" decoding="async" width="1500" height="844" data-wp-class--hide="state.isContentHidden" data-wp-class--show="state.isContentVisible" data-wp-init="callbacks.setButtonStyles" data-wp-on--click="actions.showLightbox" data-wp-on--load="callbacks.setButtonStyles" data-wp-on--pointerdown="actions.preloadImage" data-wp-on--pointerenter="actions.preloadImageWithDelay" data-wp-on--pointerleave="actions.cancelPreload" data-wp-on-window--resize="callbacks.setButtonStyles" src="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/05/design_ai_systems_CozyVisionary_Adobe.png?w=1500" alt="Isometric illustration of an interconnected AI and data ecosystem with glowing neon circuit lines on a dark space background." class="wp-image-143590" srcset="https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/05/design_ai_systems_CozyVisionary_Adobe.png 1500w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/05/design_ai_systems_CozyVisionary_Adobe.png?w=889&amp;h=500 889w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/05/design_ai_systems_CozyVisionary_Adobe.png?w=768&amp;h=432 768w, https://www.salesforce.com/blog/wp-content/uploads/sites/2/2026/05/design_ai_systems_CozyVisionary_Adobe.png?w=150&amp;h=84 150w" sizes="auto, (max-width: 1500px) 100vw, 1500px" /><button
+			class="lightbox-trigger"
+			type="button"
+			aria-haspopup="dialog"
+			data-wp-bind--aria-label="state.thisImage.triggerButtonAriaLabel"
+			data-wp-init="callbacks.initTriggerButton"
+			data-wp-on--click="actions.showLightbox"
+			data-wp-style--right="state.thisImage.buttonRight"
+			data-wp-style--top="state.thisImage.buttonTop"
+		>
+			<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 12 12">
+				<path fill="#fff" d="M2 0a2 2 0 0 0-2 2v2h1.5V2a.5.5 0 0 1 .5-.5h2V0H2Zm2 10.5H2a.5.5 0 0 1-.5-.5V8H0v2a2 2 0 0 0 2 2h2v-1.5ZM8 12v-1.5h2a.5.5 0 0 0 .5-.5V8H12v2a2 2 0 0 1-2 2H8Zm2-12a2 2 0 0 1 2 2v2h-1.5V2a.5.5 0 0 0-.5-.5H8V0h2Z" />
+			</svg>
+		</button></figure>
+
+
+
+<p class="wp-block-paragraph">Every organization operates on two completely distinct levels: the ideal workflow carefully documented in executive slide decks, and the daily reality on the ground. When your frontline teams sit down to process an invoice, resolve a support ticket, or onboard a customer, they rarely follow a straight line. Instead, they navigate a maze of manual spreadsheets, delayed hand-offs, and duplicate data entries that quietly drain productivity, inflate operational costs, and frustrate your customers.</p>
+
+
+
+<p class="wp-block-paragraph">As enterprise leaders rush to put autonomous digital labor into their daily tech stacks, understanding these operational gaps has become essential. Automating an undiscovered bottleneck does not solve the root issue; it simply creates faster confusion. To build workflows that scale, enterprise teams are turning to process intelligence to reveal how daily operations actually perform across disparate business platforms.</p>
+
+
+
+<p class="wp-block-paragraph">So, how can you diagnose hidden roadblocks and ensure your automation investments actually deliver return on investment? Let’s walk through the exact steps you can take to turn transactional event data into actionable operational clarity.</p>
+
+
+
+<h2 id="h-fix-your-process-before-putting-ai-agents-to-work" class="wp-block-heading"><strong>Fix your process before putting AI agents to work</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Autonomous AI agents represent one of the most promising shifts in enterprise technology. They can independently coordinate tasks, answer inquiries, and trigger actions across systems without requiring constant human oversight. However, when you drop an autonomous agent into a broken or inconsistent business process, you don&#8217;t magically eliminate the friction. You simply automate the inefficiencies.</p>
+
+
+<div class="wp-block-quote-article" style=""><div class="wp-block-quote-social-wrapper"><figure class="wp-block-quote-article-quote">
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph"><em>&#8220;When you automate a broken process, all you get is faster chaos. Process intelligence gives us the visibility needed to fix structural issues first, ensuring AI agents deliver immediate, scalable value,&#8221; </em></p>
+</blockquote>
+<span class="citation-role">Marcello La Rosa<br>VP of product management at Salesforce</span>
+<div class="post__social post__social--v2 post__social--blockquote">
+
+	
+	<ul class="social-nav social-nav-v2">
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on LinkedIn (Opens in a new tab)"
+					href="http://www.linkedin.com/shareArticle?mini=true&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Ffix-your-broken-workflows-before-you-put-ai-agents-to-work%2F%3Futm_source%3DLinkedIn%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;title=Fix%20Your%20Broken%20Workflows%20Before%20You%20Put%20AI%20Agents%20to%20Work"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" fill="none"><path d="M16.625 0H4.375A4.375 4.375 0 0 0 0 4.375v12.25A4.375 4.375 0 0 0 4.375 21h12.25A4.375 4.375 0 0 0 21 16.625V4.375A4.375 4.375 0 0 0 16.625 0ZM7 16.625H4.375V7H7v9.625ZM5.687 5.89a1.538 1.538 0 0 1-1.53-1.543c0-.852.685-1.544 1.53-1.544.846 0 1.532.692 1.532 1.544 0 .852-.685 1.543-1.532 1.543ZM17.5 16.625h-2.625v-4.903c0-2.947-3.5-2.724-3.5 0v4.903H8.75V7h2.625v1.544c1.222-2.262 6.125-2.43 6.125 2.167v5.914Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Twitter (Opens in a new tab)"
+					href="https://x.com/intent/tweet?text=Fix%20Your%20Broken%20Workflows%20Before%20You%20Put%20AI%20Agents%20to%20Work&#038;url=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Ffix-your-broken-workflows-before-you-put-ai-agents-to-work%2F%3Futm_source%3DTwitter%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt&#038;via=salesforce"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 32 32" height="32" width="32" fill="#032D60"><path fill="#032D60" d="M17.4 14.8 23 8.3h-1.3L16.8 14 13 8.3H8.5l5.9 8.5-5.9 6.8h1.3l5.1-6 4.1 6h4.5l-6.1-8.8zm-1.8 2.1-.6-.8-4.7-6.8h2l3.8 5.5.6.8 5 7.1h-2l-4.1-5.8z" /></svg>
+				</a>
+			</li>
+					<li class="social-nav__item">
+				<a
+					aria-label="Share on Facebook (Opens in a new tab)"
+					href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.salesforce.com%2Fblog%2Ffix-your-broken-workflows-before-you-put-ai-agents-to-work%2F%3Futm_source%3DFacebook%26utm_medium%3Dorganic_social%26utm_campaign%3Dus_cbaw%26utm_content%3Dblog-ctt"
+					target="_blank"
+				>
+					
+<svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" fill="none"><path d="M19 9.5a9.5 9.5 0 0 0-19 0c0 4.742 3.474 8.672 8.016 9.385v-6.639H5.604V9.5h2.412V7.407c0-2.38 1.418-3.696 3.588-3.696 1.04 0 2.127.185 2.127.185v2.338h-1.198c-1.18 0-1.549.733-1.549 1.484V9.5h2.635l-.421 2.746h-2.214v6.639C15.526 18.172 19 14.242 19 9.5Z" fill="#032D60" /></svg>
+				</a>
+			</li>
+		
+		<li class="social-nav__item">
+			<button
+				class="copy-share js-copy-link"
+				aria-label="Copy link to clipboard"
+				href="#"
+				data-clipboard-text='"Fix Your Broken Workflows Before You Put AI Agents to Work" https://www.salesforce.com/blog/fix-your-broken-workflows-before-you-put-ai-agents-to-work/'
+			>
+				
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="10" fill="none"><path d="M14.586.406h-3.667V2.24h3.667a2.758 2.758 0 0 1 2.75 2.75 2.758 2.758 0 0 1-2.75 2.75h-3.667v1.833h3.667a4.585 4.585 0 0 0 4.583-4.583A4.585 4.585 0 0 0 14.586.406Zm-5.5 7.334H5.419a2.758 2.758 0 0 1-2.75-2.75 2.758 2.758 0 0 1 2.75-2.75h3.667V.406H5.419A4.585 4.585 0 0 0 .836 4.99a4.585 4.585 0 0 0 4.583 4.583h3.667V7.74Zm-2.75-3.667h7.333v1.833H6.336V4.073Z" fill="#032D60" /></svg>
+			</button>
+		</li>
+	</ul>
+</div>
+</figure></div></div>
+
+
+<p class="wp-block-paragraph">According to research highlighted by <a href="https://www.mckinsey.com/business-functions/operations/our-insights/better-together-process-and-task-mining-a-powerful-ai-combo">McKinsey &amp; Company</a>, operational transformations falter when leadership relies on assumptions rather than direct diagnostic data. If your team assumes an order approval takes two hours when transactional logs show it routinely sits in review queues for four days, deploying an AI agent upstream will only push orders into that same backlog faster. La Rosa noted that high-performing teams map the actual digital footprints left across enterprise systems before introducing new agents.</p>
+
+
+
+<h2 id="h-what-is-process-intelligence" class="wp-block-heading"><strong>What is process intelligence?</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Process intelligence is an analytical discipline that uses data science and machine learning to reconstruct, monitor, and optimize end-to-end business workflows. It does this by analyzing digital event logs generated by enterprise applications such as customer relationship management, enterprise resource planning, and service desks.</p>
+
+
+
+<p class="wp-block-paragraph">Traditional business intelligence aggregates historical metrics into static charts. Process intelligence, by contrast, provides a dynamic, continuous view of how individual items move through an organization. It correlates three simple pieces of transactional information found in your databases: a unique case ID, an activity name, and a timestamp. By stringing these breadcrumbs together, it shows every deviation, loop, and delay that occurs in real life.</p>
+
+
+
+<h2 id="h-five-steps-to-transform-raw-event-logs-into-business-impact" class="wp-block-heading"><strong>Five steps to transform raw event logs into business impact</strong></h2>
+
+
+
+<p class="wp-block-paragraph"><a href="https://apromore.com/apromore-process-mining-for-salesforce">Apromore</a> is Salesforce&#8217;s process intelligence and optimization offering, designed to help enterprises discover, simulate, optimize, and continuously monitor end-to-end workflows. Here is how teams use Apromore across five practical stages to turn raw event logs into measurable business impact:</p>
+
+
+
+<ol class="wp-block-list">
+<li><strong>Connect fragmented data sources:</strong> Operational visibility begins by connecting transaction logs across systems like SAP, ServiceNow, and legacy systems into a unified platform such as <a href="https://www.salesforce.com/data/">Salesforce Data 360</a>. Then using Apromore’s guided setups like the Pipeline Wizard, teams can easily turn Salesforce objects, Regrello data, and Salesforce Flow automations into structured event logs. Establishing a central event pipeline ensures your team evaluates complete customer lifecycles rather than isolated departmental steps.</li>
+
+
+
+<li><strong>Visualize real-world workflows:</strong> Apromore’s automated discovery algorithms construct visual process models directly from event logs to map out actual execution paths and process variants. Visual heatmaps highlight operational delays, bottlenecks, and unexpected rework loops across your systems.</li>
+
+
+
+<li><strong>Diagnose root causes and manual routines:</strong> Use Apromore’s root cause analysis tool to uncover why processes deviate from expected paths and isolate the underlying drivers behind operational delays and manual inefficiencies. Task mining capabilities can also help pinpoint repetitive manual routines, such as copy-pasting data across systems, that contribute to hidden workflow friction.</li>
+
+
+
+<li><strong>Simulate scenarios before investing:</strong> o optimize your processes with confidence, Apromore lets you safely test AI agents and automations before live deployment. Using a process digital twin, you can simulate scenarios, forecast impact, and calculate ROI in a risk-free environment. This ensures zero disruption to your active operations.</li>
+
+
+
+<li><strong>Close the loop with continuous monitoring:</strong> Optimization doesn&#8217;t end at go-live. In Apromore, teams can set up governance dashboards to track key performance indicators, catch compliance deviations immediately, and confirm that changes deliver the intended impact. Those insights then point to the next round of improvements.</li>
+</ol>
+
+
+
+<h2 id="h-how-native-salesforce-integration-accelerates-process-discovery" class="wp-block-heading"><strong>How native Salesforce integration accelerates process discovery</strong></h2>
+
+
+
+<p class="wp-block-paragraph">Bringing process intelligence directly into the customer platform eliminates technical hurdles that often stall transformation projects. Apromore natively integrates into the Salesforce ecosystem across several key areas:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Built directly on Hyperforce:</strong> Apromore runs on Salesforce&#8217;s trusted cloud infrastructure, with high availability, regional data residency, and enterprise-grade security.</li>
+
+
+
+<li><strong>Native connection with Data 360:</strong> Apromore works with your data where it already lives, using Data 360 and its Zero Copy capability. A guided pipeline wizard turns Salesforce Cloud objects and Regrello workflows into event logs with no code. While the integration with Salesforce Automation app enables one-click ingestion of your flows execution data into Apromore. Data from external systems, such as ERPs, comes in through Data 360 connectors and becomes event logs in the no-code pipeline editor.</li>
+
+
+
+<li><strong>Unified security and identity:</strong> Apromore connects straight to your Salesforce org for user authentication and permissions. Your admins can manage user access through your existing centralized security model, meaning no separate credentials or access rules to configure.</li>
+
+
+
+<li><strong>Direct hand-off to Agentforce:</strong> Once an operational bottleneck is discovered and resolved, optimized workflows can be handed over to autonomous agents.</li>
+</ul>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="Apromore Process Intelligence  The Secret to Agentic AI Success" width="500" height="281" src="https://www.youtube.com/embed/eNz7agYwQBg?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<h2 id="h-frequently-asked-questions" class="wp-block-heading"><strong>Frequently asked questions</strong></h2>
+
+
+
+<p class="wp-block-paragraph"><strong>How does process intelligence differ from traditional business intelligence?</strong><br>Traditional business intelligence summarizes outcomes, such as total quarterly invoices or average call handle times. Process intelligence shows how the work happens: the sequence of steps, how long each one takes, and where and why work slows down as it moves between teams and systems.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Do we need dedicated data engineers to start process mapping?</strong><br>No. Guided data pipeline tools in Apromore help teams turn standard enterprise objects and transactional tables into structured event logs. This lets them start discovering workflows without writing manual extract, transform, and load scripts. Meanwhile, the Process Optimization agent automates insights and accelerates the path to action.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Can Apromore analyze systems that live outside of Salesforce?</strong><br>Yes. Apromore is system-agnostic, so it can analyze processes across any system, not only Salesforce. It works with your data where it already lives, using Data 360 and its Zero Copy capability. Data 360 connectors bring in data from ERPs, ITSM tools, legacy databases, and custom applications, so you can follow a process from start to finish across every system it touches.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+]]></content:encoded>
+					
+					<wfw:commentRss>https://www.salesforce.com/blog/fix-your-broken-workflows-before-you-put-ai-agents-to-work/feed/</wfw:commentRss>
+			<slash:comments>0</slash:comments>
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">161305</post-id>	</item>
+</channel></rss>
