@@ -6,6 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeD1 } from './d1.mjs';
+import { phpEnv } from './php/php-env.mjs';
+// با PHP_SERVER=http://127.0.0.1:8099 همین تست‌ها روی افزونه وردپرس (سرور هاست ایران) اجرا می‌شوند
+const PHP = process.env.PHP_SERVER || '';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fx = f => fs.readFileSync(path.join(here, 'fixtures', f), 'utf8');
@@ -14,9 +17,8 @@ const at = (date, hm) => Date.parse(date + 'T' + hm + ':00Z') - TZ; // زمان 
 
 // ---------- محیط شبیه‌سازی‌شده ----------
 async function makeEnv() {
-  const mod = await import(path.join(here, '..', 'worker', 'worker.js') + '?v=' + Math.random()); // هر تست ماژول تازه (بدون کش)
-  const W = mod.default;
-  const env = { DB: makeD1(), T: 0, aiMode: 'good', aiCalls: [], fetchLog: [] };
+  const W = PHP ? null : (await import(path.join(here, '..', 'worker', 'worker.js') + '?v=' + Math.random())).default; // هر تست ماژول تازه (بدون کش)
+  const env = { DB: PHP ? null : makeD1(), T: 0, aiMode: 'good', aiCalls: [], fetchLog: [] };
   env.TEST_NOW = () => env.T;
   let n = 0;
   env.AI = {
@@ -52,13 +54,15 @@ async function makeEnv() {
     'https://www.mckinsey.com/insights/rss': fx('mckinsey.xml'),
     'https://www.shopify.com/blog': fx('shopify-blog.html'),
   };
-  globalThis.fetch = async (url) => {
+  const mockFetch = async (url) => {
     url = String(url); env.fetchLog.push(url);
     if (env.netDown) throw new Error('network down');
     if (feeds[url]) return new Response(feeds[url], { status: 200 });
     if (/^https:\/\/www\.shopify\.com\/blog\//.test(url)) return new Response('<html><head><meta property="article:published_time" content="2026-12-01T10:00:00Z"></head><body><article>' + 'Customer loyalty and retention for small businesses. '.repeat(60) + '</article></body></html>', { status: 200 });
     return new Response('not found', { status: 404 });
   };
+  if (PHP) return phpEnv(PHP, env, mockFetch);
+  globalThis.fetch = mockFetch;
   const waits = [];
   const ctx = { waitUntil: p => waits.push(p) };
   const call = async (p, body, token) => {

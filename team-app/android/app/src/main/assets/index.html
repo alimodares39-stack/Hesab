@@ -137,6 +137,13 @@ var S = {
   owner: null, // کاربری که سرور برای توکن فعلی تأیید کرده
   tab: null, online: true, filter: {}
 };
+// نسخه جدید اپ با سرور تازه (مثلاً انتقال به هاست سایت): یک بار به همان سرور می‌رود و گزارش‌های در صف هم همراهش می‌روند
+if (BAKED_SERVER.indexOf('__') !== 0 && okOrigin(BAKED_SERVER) && S.server && S.server !== BAKED_SERVER && localStorage.getItem('baked') !== BAKED_SERVER) {
+  var oldSrv = S.server;
+  S.outbox.forEach(function(o){ if(o.server===oldSrv) o.server=BAKED_SERVER; });
+  saveOutbox(); S.server = BAKED_SERVER; localStorage.setItem('server', BAKED_SERVER); localStorage.setItem('old_server', oldSrv);
+}
+if (BAKED_SERVER.indexOf('__') !== 0) localStorage.setItem('baked', BAKED_SERVER);
 if (!S.server) {
   if (BAKED_SERVER.indexOf('__') !== 0 && okOrigin(BAKED_SERVER)) S.server = BAKED_SERVER;
   else if (location.protocol.indexOf('http') === 0 && location.hostname !== 'appassets.androidplatform.net') S.server = location.origin;
@@ -174,7 +181,7 @@ function sess(){ return S.server+'|'+S.token; }
 async function api(path, body){
   var k0=sess();
   var opt={method: body===undefined?'GET':'POST', headers:{'Content-Type':'application/json'}};
-  if (S.token) opt.headers['Authorization']='Bearer '+S.token;
+  if (S.token){ opt.headers['Authorization']='Bearer '+S.token; opt.headers['X-Auth-Token']=S.token; } // بعضی هاست‌ها Authorization را حذف می‌کنند
   if (body!==undefined) opt.body=JSON.stringify(body);
   var r;
   try { r = await fetch(S.server.replace(/\/$/,'')+'/api/'+path, opt); }
@@ -265,14 +272,21 @@ async function setServer(){
   catch(e){ if(n!==loginSeq) return; S.server=prev; $('#err').textContent='سرور پیدا نشد: '+e.message; }
   finally{ checkingServer=false; }
 }
-async function fetchStatus(){ return api('status'); }
+async function fetchStatus(){ var st=await api('status'); S.host=(st&&st.host)||'cf'; return st; }
 function viewLogin(){
+  if (S.needsSetup && S.host==='wp' && !S.freshSetup) return '<div class="center card"><div class="logo">'+LOGO+'</div><h2 style="text-align:center">سرور جدید روی سایت</h2>'+
+    '<p class="muted">برای آوردن همه اطلاعات (هم‌تیمی‌ها، کارها، گزارش‌ها و درس‌ها) از سرور قبلی، با نام کاربری و رمز مدیر در سرور قبلی وارد شوید. همین حساب، مدیر سرور جدید هم می‌شود. اگر سرور قبلی باز نمی‌شود، فیلترشکن را روشن کنید.</p>'+
+    '<label>نام کاربری مدیر</label><input id="us" dir="ltr" autocapitalize="off" autocomplete="username">'+
+    '<label>رمز مدیر</label><input id="pw" type="password" dir="ltr" autocomplete="current-password">'+
+    '<label>آدرس سرور قبلی</label><input id="osrv" dir="ltr" value="'+esc(localStorage.getItem('old_server')||OLD_SERVER)+'">'+
+    '<div id="err" class="err"></div><button class="btn full" id="mgb" onclick="doSetupMigrate()">ورود و انتقال اطلاعات</button>'+
+    '<button class="btn ghost full" onclick="S.freshSetup=true;render()">شروع تازه بدون انتقال</button></div>';
   if (S.needsSetup) return '<div class="center card"><div class="logo">'+LOGO+'</div><h2 style="text-align:center">راه‌اندازی اولیه</h2>'+
     '<p class="muted">سرور تازه است. حساب مدیر را بسازید. کارها و هدف‌های سه حوزه به‌صورت نمونه اضافه می‌شوند.</p>'+
     '<label>نام شما</label><input id="nm" value="مدیر">'+
     '<label>نام کاربری</label><input id="us" dir="ltr" autocapitalize="off">'+
     '<label>رمز عبور (حداقل ۶ حرف)</label><input id="pw" type="password" dir="ltr">'+
-    '<label>کد راه‌اندازی (فقط اگر در Cloudflare متغیر SETUP_CODE گذاشته‌اید)</label><input id="sc" dir="ltr">'+
+    (S.host==='wp'?'<input id="sc" type="hidden" value="">':'<label>کد راه‌اندازی (فقط اگر در Cloudflare متغیر SETUP_CODE گذاشته‌اید)</label><input id="sc" dir="ltr">')+
     '<div id="err" class="err"></div><button class="btn full" onclick="doSetup()">ساخت حساب مدیر</button></div>';
   return '<div class="center card"><div class="logo">'+LOGO+'</div><h2 style="text-align:center">ورود</h2>'+
     '<label>نام کاربری</label><input id="us" dir="ltr" autocapitalize="off" autocomplete="username">'+
@@ -678,7 +692,75 @@ function viewMe(){
   var u=me();
   return '<div class="card"><h2>'+esc(u.name)+'</h2><div class="muted" dir="ltr" style="text-align:right">'+esc(u.username)+'</div><div class="muted">'+(u.role==='admin'?'مدیر':'هم‌تیمی')+' · '+myAreas().map(function(a){return esc(areaName(a))}).join('، ')+'</div></div>'+
     '<div class="card"><h2>تغییر رمز</h2><label>رمز فعلی</label><input id="op" type="password" dir="ltr"><label>رمز جدید</label><input id="np" type="password" dir="ltr"><button class="btn full" onclick="chPass()">تغییر رمز</button></div>'+
+    (u.role==='admin' && S.data && S.data.host==='wp' ? viewMigrate() : '')+
     '<div class="card"><div class="muted">سرور: <span dir="ltr">'+esc(S.server)+'</span></div><button class="btn danger full" onclick="logout()">خروج از حساب</button></div>';
+}
+// ---------- انتقال اطلاعات از سرور قبلی (Cloudflare) به سرور سایت ----------
+function viewMigrate(){
+  var old=localStorage.getItem('old_server')||OLD_SERVER;
+  return '<div class="card"><h2>انتقال اطلاعات از سرور قبلی</h2><div class="muted">کارکنان، کارها، گزارش‌های ۶۲ روز اخیر و درس‌ها از سرور قبلی به همین سرور منتقل می‌شوند. اگر سرور قبلی باز نمی‌شود، فیلترشکن را روشن کنید. تکرار انتقال، چیزی را دو بار ثبت نمی‌کند.</div>'+
+    '<label>آدرس سرور قبلی</label><input id="mg_s" dir="ltr" value="'+esc(old)+'">'+
+    '<label>نام کاربری مدیر در سرور قبلی</label><input id="mg_u" dir="ltr" autocomplete="off">'+
+    '<label>رمز مدیر در سرور قبلی</label><input id="mg_p" type="password" dir="ltr" autocomplete="off">'+
+    '<label>رمز موقت برای کارکنان (اختیاری)</label><input id="mg_t" dir="ltr" autocomplete="off" placeholder="خالی: هر کس با رمز قبلی خودش وارد می‌شود">'+
+    '<div class="muted" style="font-size:12px">هر هم‌تیمی می‌تواند با رمز قبلی خودش وارد شود (تا وقتی سرور قبلی در دسترس است). اگر رمز موقت بگذارید، با آن هم می‌توانند وارد شوند و بعد از تب «حساب» عوضش کنند.</div>'+
+    '<button class="btn full" id="mg_b" onclick="doMigrate()">شروع انتقال</button><div id="mg_r"></div></div>';
+}
+var OLD_SERVER='https://jolly-credit-6c74.alimodares39.workers.dev';
+// ورود به سرور قبلی با حساب مدیر و گرفتن همه اطلاعات (فقط خواندن)
+async function oldServerData(srv, username, password, step){
+  if(!okOrigin(srv)) throw new Error('آدرس سرور قبلی درست نیست (با https شروع شود)');
+  if(srv===S.server.replace(/\/$/,'')) throw new Error('آدرس سرور قبلی همین سرور است');
+  var tok='';
+  async function old(path, body){
+    var o={method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'}};
+    if(tok) o.headers['Authorization']='Bearer '+tok;
+    if(body!==undefined) o.body=JSON.stringify(body);
+    var r; try{ r=await fetch(srv+'/api/'+path,o); }catch(e){ throw new Error('سرور قبلی در دسترس نیست. فیلترشکن را روشن کنید و دوباره بزنید.'); }
+    var j={}; try{ j=await r.json(); }catch(e){}
+    if(!r.ok) throw new Error((j.error||('خطای سرور قبلی ('+r.status+')'))+' (سرور قبلی)');
+    return j;
+  }
+  step('در حال ورود به سرور قبلی…');
+  var l=await old('login',{username:username,password:password});
+  tok=l.token; if(!tok) throw new Error('ورود به سرور قبلی ناموفق بود');
+  if(!l.user || l.user.role!=='admin'){ old('logout',{}).catch(function(){}); throw new Error('این حساب در سرور قبلی مدیر نیست'); }
+  step('در حال گرفتن اطلاعات…');
+  var d=await old('bootstrap');
+  old('logout',{}).catch(function(){});
+  return { user:l.user, data:{users:d.users||[],areas:d.areas||[],tasks:d.tasks||[],reports:d.reports||[],lessons:d.lessons||[],lessonsDone:d.lessonsDone||[]} };
+}
+// راه‌اندازی سرور جدید با همان حساب مدیر قبلی و انتقال همه اطلاعات در یک قدم
+async function doSetupMigrate(){
+  var btn=$('#mgb'), err=$('#err'), srv=$('#osrv').value.trim().replace(/\/+$/,''), un=en($('#us').value.trim()).toLowerCase(), pw=en($('#pw').value);
+  if(!un||!pw) return; if(btn.disabled) return; btn.disabled=true; err.textContent='';
+  var step=function(m){ err.textContent=m; };
+  try{
+    var o=await oldServerData(srv, un, pw, step);
+    if(pw.length<6) throw new Error('رمز مدیر قبلی کوتاه‌تر از ۶ حرف است. «شروع تازه» را بزنید و بعد از تب «حساب» اطلاعات را منتقل کنید.');
+    step('در حال ساخت حساب مدیر در سرور جدید…');
+    var r=await api('setup',{name:o.user.name||'مدیر',username:un,password:pw,code:''});
+    if(!okTok(r)) throw new Error('پاسخ نامعتبر از سرور');
+    S.token=r.token; localStorage.setItem('old_server',srv);
+    step('در حال ذخیره اطلاعات در سرور جدید…');
+    var m=null; try{ m=await api('migrate',{server:srv,tempPassword:'',data:o.data}); }catch(e){ toast('حساب ساخته شد ولی انتقال کامل نشد: '+e.message+' — از تب «حساب» دوباره بزنید.'); }
+    S.needsSetup=false; afterLogin(r);
+    if(m&&m.stats) toast('✅ منتقل شد: '+fa(m.stats.users+m.stats.merged)+' نفر، '+fa(m.stats.reports)+' گزارش');
+  }catch(e){ err.textContent=e.message; btn.disabled=false; }
+}
+async function doMigrate(){
+  var srv=$('#mg_s').value.trim().replace(/\/+$/,''), btn=$('#mg_b'), out=$('#mg_r');
+  btn.disabled=true;
+  try{
+    var o=await oldServerData(srv, en($('#mg_u').value.trim()).toLowerCase(), en($('#mg_p').value), function(m){ out.textContent=m; });
+    out.textContent='در حال ذخیره در سرور جدید…';
+    var r=await api('migrate',{server:srv,tempPassword:en($('#mg_t').value.trim()),data:o.data});
+    localStorage.setItem('old_server',srv);
+    var st=r.stats||{};
+    out.innerHTML='<div class="rep">✅ انتقال انجام شد: '+fa(st.users||0)+' هم‌تیمی تازه، '+fa(st.tasks||0)+' کار، '+fa(st.reports||0)+' گزارش، '+fa(st.lessons||0)+' درس.</div>';
+    $('#mg_p').value=''; await sync(true);
+  }catch(e){ out.textContent=''; toast(e.message); }
+  btn.disabled=false;
 }
 async function chPass(){
   try{ await api('password',{old:en($('#op').value),new:en($('#np').value)}); toast('رمز تغییر کرد'); $('#op').value=$('#np').value=''; }catch(e){ toast(e.message); }
@@ -1200,8 +1282,8 @@ function acAI(){
   var c=St.cfg, T=c.times, P=c.points;
   var cron=St.lastTick?(St.now-St.lastTick<40*60000):false;
   var h='<div class="card"><h2>وضعیت سیستم</h2>'+
-    '<div class="rep">'+(St.ai?'✅ هوش مصنوعی (Workers AI) وصل است':'⚠️ هوش مصنوعی وصل نیست: در Cloudflare، Binding با نام AI اضافه کنید')+'</div>'+
-    '<div class="rep">'+(cron?'✅ زمان‌بندی خودکار فعال است (آخرین اجرا: '+esc(jdt(St.lastTick))+')':'⚠️ آخرین اجرای زمان‌بندی: '+(St.lastTick?esc(jdt(St.lastTick)):'هرگز')+'. برای انتشار و یادآوری دقیق، Cron Trigger را در Cloudflare اضافه کنید')+'</div>'+
+    '<div class="rep">'+(St.ai?'✅ هوش مصنوعی (Workers AI) وصل است':(St.host==='wp'?'⚠️ هوش مصنوعی وصل نیست: پایین همین صفحه شناسه حساب و توکن Cloudflare را وارد کنید. بدون آن، درس‌ها از بانک درس منتشر می‌شوند و بقیه اپ کامل کار می‌کند.':'⚠️ هوش مصنوعی وصل نیست: در Cloudflare، Binding با نام AI اضافه کنید'))+'</div>'+
+    '<div class="rep">'+(cron?'✅ زمان‌بندی خودکار فعال است (آخرین اجرا: '+esc(jdt(St.lastTick))+')':'⚠️ آخرین اجرای زمان‌بندی: '+(St.lastTick?esc(jdt(St.lastTick)):'هرگز')+(St.host==='wp'?'. زمان‌بندی با بازدید سایت و باز شدن اپ جلو می‌رود.':'. برای انتشار و یادآوری دقیق، Cron Trigger را در Cloudflare اضافه کنید'))+'</div>'+
     '<div class="rep">'+(c.paused?'⏸ موتور تولید محتوا متوقف است':'▶️ موتور تولید محتوا فعال است')+' <button class="btn ghost" onclick="acCfg({paused:'+(!c.paused)+'})">'+(c.paused?'فعال‌سازی دوباره':'توقف موقت')+'</button></div>'+
     (St.jobs.length?'<div class="sect">آخرین اجراهای تولید</div>'+St.jobs.slice(0,5).map(function(j){return '<div class="tg">'+esc(j.k.replace('gen:',''))+' · '+esc({done:'ساخته شد',failed:'ناموفق',retry:'منتظر تلاش دوباره',researched:'تحقیق انجام شد',pending:'در صف',skipped:'درس آماده کافی بود',nothing:'منبع تازه مناسب نبود'}[j.status]||j.status)+(j.last_error?' · '+esc(j.last_error):'')+'</div>'}).join(''):'')+'</div>';
   h+='<div class="card"><h2>حالت انتشار</h2><div class="seg"><button class="'+(c.mode==='auto'?'on done':'')+'" onclick="acCfg({mode:\'auto\'})">خودکار</button><button class="'+(c.mode==='approve'?'on done':'')+'" onclick="acCfg({mode:\'approve\'})">با تأیید مدیر</button></div>'+
@@ -1213,7 +1295,14 @@ function acAI(){
     '<label>متن اعلان انتشار</label><textarea id="c_nt" rows="3">'+esc(c.notifText)+'</textarea>'+
     '<label><input type="checkbox" id="c_board" style="width:auto"'+(c.showBoard?' checked':'')+'> نمایش جدول رتبه‌بندی به کارکنان</label>'+
     '<button class="btn full" onclick="acSaveCfg()">ذخیره تنظیمات</button></div>';
+  if(St.host==='wp') h+='<div class="card"><h2>اتصال هوش مصنوعی</h2><div class="muted">هوش مصنوعی رایگان Cloudflare (Workers AI) برای ساخت درس، مربی و ادیتور ریلز. در Cloudflare: شناسه حساب (Account ID) از صفحه اصلی حساب، و توکن از My Profile ← API Tokens ← Create Token با قالب «Workers AI». کلید فقط روی سرور ذخیره می‌شود و دیگر نمایش داده نمی‌شود. هنگام قطع اینترنت بین‌الملل، هوش مصنوعی کار نمی‌کند ولی بقیه اپ کار می‌کند.</div>'+
+    (St.aiToken?'<div class="rep">🔑 کلید ذخیره شده است (حساب '+esc(St.aiAccount)+')</div>':'')+
+    '<label>Account ID</label><input id="ai_acc" dir="ltr" autocomplete="off"><label>API Token</label><input id="ai_tok" type="password" dir="ltr" autocomplete="off">'+
+    '<div class="row"><button class="btn grow" onclick="acSaveAI()">ذخیره و آزمایش اتصال</button>'+(St.aiToken?'<button class="btn danger" onclick="acSaveAI(true)">حذف کلید</button>':'')+'</div></div>';
   return h;
+}
+async function acSaveAI(clear){
+  try{ await api('ac/admin/ai', clear?{clear:true}:{account:$('#ai_acc').value.trim(),token:$('#ai_tok').value.trim()}); acDrop('state'); render(); toast(clear?'کلید حذف شد':'✅ هوش مصنوعی وصل شد'); }catch(e){ toast(e.message); }
 }
 async function acCfg(b){ try{ await api('ac/admin/cfg',b); acDrop('state'); render(); toast('ذخیره شد'); }catch(e){ toast(e.message); } }
 function acSaveCfg(){

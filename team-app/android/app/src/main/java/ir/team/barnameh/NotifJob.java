@@ -71,6 +71,7 @@ public class NotifJob extends JobService {
         h.setRequestMethod("POST"); h.setDoOutput(true);
         h.setRequestProperty("Content-Type", "application/json");
         h.setRequestProperty("Authorization", "Bearer " + token);
+        h.setRequestProperty("X-Auth-Token", token); // بعضی هاست‌ها Authorization را حذف می‌کنند
         try (OutputStream o = h.getOutputStream()) { o.write("{}".getBytes("UTF-8")); }
         int code = h.getResponseCode();
         if (code == 401) { cancel(c); return; } // از حساب خارج شده
